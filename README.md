@@ -25,7 +25,9 @@ git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
 cd /srv/seedplan
 ./install.sh --server
 ```
-It lists what it will change and asks before it starts. More in [docs/deploying.md](docs/deploying.md).
+It lists what it will change and asks before it starts; add `--dry-run` to see the list and stop there. More in [docs/deploying.md](docs/deploying.md).
+
+**Something not working?** `./install.sh --check` says what's installed and running, and what to do next. **Using an AI agent?** Point it at [AGENTS.md](AGENTS.md).
 
 ## What's in the app
 | Tab | What it does |

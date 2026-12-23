@@ -14,7 +14,7 @@ git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
 cd /srv/seedplan
 ./install.sh --server
 ```
-It adds Seedplan to nginx's default site on Debian and Ubuntu. With any other nginx setup it gives you the one line to add yourself. Service and nginx files that already exist are left as they are.
+To see what it would change without changing anything, run `./install.sh --server --dry-run`. It adds Seedplan to nginx's default site on Debian and Ubuntu. With any other nginx setup it gives you the one line to add yourself. Service and nginx files that already exist are left as they are.
 
 **By hand:**
 
