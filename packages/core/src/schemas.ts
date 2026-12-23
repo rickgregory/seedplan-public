@@ -72,7 +72,7 @@ export const Meta = z.object({
   refs: z.array(z.string()).default([]),
 });
 
-export const CropProfile = ProfileFields.merge(Meta).extend({
+export const CropProfile = ProfileFields.extend(Meta.shape).extend({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string(),
   latin: z.string().optional(),
@@ -83,13 +83,34 @@ export const CropProfile = ProfileFields.merge(Meta).extend({
 });
 export type CropProfile = z.infer<typeof CropProfile>;
 
+const fields = ProfileFields.shape;
+const StageOverrides = WaterNeed.shape.growing.partial().optional();
+/** Any part of a profile. Fields with a default are redeclared without it, so one a variety doesn't set stays absent rather than hiding the crop's value. */
+const ProfileOverrides = ProfileFields.partial().extend({
+  weeksIndoors: fields.weeksIndoors.unwrap().partial().optional(),
+  daysToMaturity: fields.daysToMaturity.partial().optional(),
+  germSoilTemp: TempRange.partial().optional(),
+  growTemp: TempRange.partial().optional(),
+  fertility: fields.fertility.partial().optional(),
+  light: fields.light.partial().optional(),
+  fallDaysAdjust: z.number().optional(),
+  water: WaterNeed.partial().extend({
+    establishing: StageOverrides,
+    growing: StageOverrides,
+    finishing: WaterNeed.shape.finishing.partial().optional(),
+    refs: z.array(z.string()).optional(),
+    notes: z.string().optional(),
+  }).nullable().optional(),
+  notes: z.string().optional(),
+});
+
 export const VarietyProfile = Meta.extend({
   id: z.string(),
   cropId: z.string(),
   name: z.string(),
   /** Extra match: CSV rows with these Plant values + this variety name map here (e.g. Plant "Mint"). */
   matchPlants: z.array(z.string()).default([]),
-  overrides: ProfileFields.deepPartial().default({}),
+  overrides: ProfileOverrides.default({}),
   notes: z.string().default(""),
 });
 export type VarietyProfile = z.infer<typeof VarietyProfile>;

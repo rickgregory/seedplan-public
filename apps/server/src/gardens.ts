@@ -20,7 +20,7 @@ export function getGarden(db: Db, id: number): Garden {
   return full(r);
 }
 
-const parse = <T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, body: unknown): T => {
+const parse = <T>(schema: z.ZodType<T>, body: unknown): T => {
   const r = schema.safeParse(body);
   if (!r.success) throw new Error(r.error.issues[0]?.message ?? "Invalid canvas.");
   return r.data;
