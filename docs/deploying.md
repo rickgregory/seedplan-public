@@ -4,6 +4,43 @@ One way to run Seedplan on a Linux server on your home network, using nginx and 
 
 **There is no login, so don't expose it to the internet.**
 
+## First-time setup
+Needs git, nginx and Node 22.13 or later on the server.
+
+1. **Get the code and build it:**
+```bash
+sudo mkdir -p /srv/seedplan && sudo chown "$USER" /srv/seedplan
+git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
+cd /srv/seedplan
+npm install
+npm run build:deploy
+```
+2. **Create the service** as `~/.config/systemd/user/seedplan-api.service`. Replace `/usr/bin/node` with what `command -v node` prints, and list every name or address you'll type in a browser to reach the server:
+```ini
+[Unit]
+Description=Seedplan API
+
+[Service]
+WorkingDirectory=/srv/seedplan/apps/server
+Environment=NODE_ENV=production
+Environment=SEEDPLAN_ALLOWED_HOSTS=your-server.local,192.168.0.10
+ExecStart=/usr/bin/node /srv/seedplan/node_modules/tsx/dist/cli.mjs src/index.ts
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+```
+3. **Start it, now and at every boot:**
+```bash
+sudo loginctl enable-linger "$USER"
+systemctl --user daemon-reload
+systemctl --user enable --now seedplan-api.service
+```
+4. **Install the nginx snippet** (see *Web server config* below) and add `include /etc/nginx/snippets/apps/seedplan.conf;` inside your nginx `server` block. If the repo isn't at `/srv/seedplan`, change the paths in the snippet first.
+5. **Open `http://your-server.local/seedplan/`** and carry on from step 2 of [Setting it up](../README.md#setting-it-up). A page that loads but shows errors usually means the name you used isn't in `SEEDPLAN_ALLOWED_HOSTS`.
+
+## How it fits together
 - **Web:** nginx serves the static build from `apps/web/dist/` (the gateway monitor is in `dist/monitor/`) at `/seedplan/` and proxies `/seedplan/api/` to the API on `127.0.0.1:8787` (`/etc/nginx/snippets/apps/seedplan.conf`).
 - **API:** a *user-level* systemd service, `seedplan-api.service` (`~/.config/systemd/user/`), running `tsx src/index.ts` from `apps/server` with `NODE_ENV=production` and `SEEDPLAN_ALLOWED_HOSTS` set to the host names/addresses the site is reached by (otherwise the API's Host check returns 403 behind nginx). It restarts automatically and starts at boot (lingering is enabled). No sudo is needed to restart it.
 - **Node:** 22.13 or later. Older versions have no `node:sqlite`, so check which Node both your shell and the service use.
@@ -19,7 +56,8 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 If `nginx -t` reports a problem, copy the backup back; the running server is unchanged until a reload succeeds.
 
-Update steps (on the server):
+## Updating
+On the server:
 ```bash
 cd /srv/seedplan
 # 1. back up the database (safe while the service is running)

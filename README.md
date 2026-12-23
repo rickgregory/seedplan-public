@@ -16,7 +16,50 @@ A garden planner built around your own seed inventory. It knows where you are, p
 | **Grow tent** | Live temperature, humidity and lights-on status for an indoor tent (citrus over winter, seed starting), 24-hour charts, and active alerts. A red banner shows on every page while an alert is active. |
 | **Seed inventory** | Your packets with the resolved plant info: seasons to plant, sow method (direct / transplant), days to maturity, fertility, soil-germination and growing temperatures, light. Click a row for quantity, expiration and notes. Add, edit, import and export. |
 | **Plant profiles** | Edit the crop and variety data the planner uses (seasons, days to maturity, temperatures, fertility, light, spacing, watering…). Each profile shows its source (curated / AI / you) and whether it's reviewed. |
-| **Settings** | Frost-date override, weather station, grow tent, gateway monitor, and AI provider/API key (see below). |
+| **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, and AI provider/API key (see below). |
+
+## Setting it up
+You need [Node.js](https://nodejs.org) 22.13 or later and git. No accounts or API keys are needed for the planner, weather or garden map.
+
+**1. Install and start it**
+```bash
+git clone https://github.com/rickgregory/seedplan-public.git
+cd seedplan-public
+npm install
+```
+Then run these in two terminals and leave both open:
+```bash
+npm run dev:server   # API on http://127.0.0.1:8787
+```
+```bash
+npm run dev:web      # the app, on http://localhost:5173
+```
+Open <http://localhost:5173>. The first load downloads 10 years of weather history, which takes a few seconds.
+
+**2. Set your location.** Go to **Settings → Location**, search for your town or ZIP code, pick it and press Save. It starts as Seattle, and every date depends on it. A search gives the middle of the town, so enter your yard's own coordinates if you know them. Planting dates assume northern-hemisphere seasons.
+
+**3. Check the frost dates.** **Settings → Frost dates** shows what the weather history says. If you know your yard runs earlier or later, enter your own dates; anything left blank uses the history.
+
+**4. Swap the sample seeds for yours.** The seed inventory starts with sample packets. Under **Seed inventory**, use **+ Add seed** or **Import CSV…** (**Export CSV** gives you a file with the right columns), then open each sample and delete it. Add yours first: if the inventory is empty when the server starts, the samples are loaded again.
+
+That's all the planner needs. Everything below is optional, and off until you set it up:
+
+| To get | You need | Where to set it up |
+|---|---|---|
+| Profiles filled in by AI for plants it doesn't know | An Anthropic API key, or any OpenAI-compatible model, including a local one | **Settings → AI provider** ([details](#ai-features-and-choosing-the-provider)) |
+| Seeds added from packet photos | The same, with a model that reads images | `npm run packets` ([details](#adding-seeds-from-packet-photos)) |
+| Phone alerts | The free ntfy app, or Pushover | **Settings → Grow tent → Phone alerts**. Tick *Monitor my grow tent* to see it, even if you only want frost or sensor alerts |
+| Your yard's own weather and soil readings | An Ecowitt gateway and sensors | **Settings → Weather station** ([details](#weather-station-ecowitt)) |
+| Sensor and battery status, and soil readings by bed | An Ecowitt gateway | **Settings → Gateway monitor**, then **Beds** ([details](#gateway-monitor)) |
+| Grow tent readings and alerts | An indoor sensor, such as a WN31 on the gateway | **Settings → Grow tent** ([details](#grow-tent)) |
+| Watering by soil moisture | An Ecowitt gateway and valve | **Irrigation** tab ([details](#irrigation-soil-moisture-watering-with-an-ecowitt-valve)). Not yet tested on a real valve |
+| Readings in Apple Home | An iPhone on the same network | **Settings → Apple Home** ([details](#apple-home-homekit)) |
+
+**Using it from your phone or other computers:** run this way, Seedplan only answers on the computer it runs on. To reach it from the rest of your home network and keep it running, follow [docs/deploying.md](docs/deploying.md).
+
+**Your data** is in one file, `apps/server/data/seedplan.db`, which git ignores. Back it up; to start again, stop the server and move it away, along with any `seedplan.db-wal` and `seedplan.db-shm` beside it.
+
+**Other commands:** `npm run dev:monitor` (gateway monitor on <http://localhost:5174>), `npm test`, `npm run typecheck`.
 
 ## Garden map
 - **Canvases:** make as many as you like (for example Front yard, Backyard), each with its own width and depth. Lengths can be typed as `40`, `12.5` (feet), `12' 6"` or `6"`.
@@ -119,23 +162,23 @@ On the Irrigation tab, tick the beds a zone waters under **Edit zone** (a bed ca
 - `apps/tent-mac` – the Mac app that shows the grow tent in the menu bar (see Grow tent in the Mac menu bar below). Swift, built with its own script, not part of the npm workspace.
 - `apps/web` – Vite + React UI (light green-and-gold theme; palette variables at the top of `src/style.css`). Logic is in hooks; components only render.
 
-## Run
-Requires a recent Node (22.13+ for `node:sqlite`; developed on Node 26).
-```
-npm install
-npm run dev:server   # API on http://127.0.0.1:8787
-npm run dev:web      # UI on http://localhost:5173 (proxies /api to the server)
-npm run dev:monitor  # gateway monitor on http://localhost:5174
-npm test             # vitest: core, server, API
-```
-Open <http://localhost:5173>. The first load of the Weather or Planting tab downloads 10 years of history (a few seconds), then it is cached.
-
 ## Configuration (`config.json`)
 ```json
 { "name": "Seattle, WA", "zip": "98101", "lat": 47.6062, "lon": -122.3321, "timezone": "America/Los_Angeles" }
 ```
 This is a sample: **set your own location under Settings → Location** (search for a town or ZIP code, or enter coordinates) before relying on any dates. It takes effect straight away, with no restart. You can edit this file instead: `lat`, `lon` and `timezone` are required, and `zip` is only a label. Frost dates and planting windows assume northern-hemisphere seasons. Optional keys `frostOverride` and `llm` are described below.
 Anything you save under **Settings** is stored in the database and **takes precedence over `config.json`**; "Reset" there returns to the file/default. Restart the server after editing `config.json` by hand. Secrets never go in `config.json`.
+
+### Environment variables
+None are needed on your own computer. Set them in the shell or the service file. API keys can also go in a file named `.env` in the repo root, one `NAME=value` per line (git ignores it).
+
+| Variable | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Key for the AI provider, if you'd rather not save it in Settings |
+| `SEEDPLAN_ALLOWED_HOSTS` | Names and addresses people use to reach a deployed Seedplan, separated by commas. Any other name gets a 403 |
+| `SEEDPLAN_DB` | Use a different database file |
+| `SEEDPLAN_API` | The Seedplan address `npm run packets` sends photos to |
+| `PORT` | API port, normally 8787. The web app's proxy and the nginx example expect 8787, so change those too |
 
 ## How the weather data works
 - **Forecast:** an *average of four models* (ECMWF, ICON, GEM, GFS) from Open-Meteo, per day over the models that cover it (ICON ≈ 7 days, GEM ≈ 10, others 16). Open-Meteo's default "best match" is effectively GFS alone here and ran several °F cooler than other models and NWS. It is still a ~11 km grid forecast, so it can differ from a downtown or hillside spot by a few °F.
