@@ -15,10 +15,14 @@ export function openDb(file = process.env.SEEDPLAN_DB || path.join(DATA_DIR, "se
   // Shape classes start with a few defaults, once: ones deleted later stay deleted.
   const newClasses = !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'shape_classes'").get();
   db.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS crops (id TEXT PRIMARY KEY, json TEXT NOT NULL, user_edited INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS varieties (id TEXT PRIMARY KEY, json TEXT NOT NULL, user_edited INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, json TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS auth_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT UNIQUE NOT NULL, created INTEGER NOT NULL, last_seen INTEGER NOT NULL, confirmed INTEGER NOT NULL, agent TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS auth_passkeys (id TEXT PRIMARY KEY, name TEXT NOT NULL, rp_id TEXT NOT NULL, public_key BLOB NOT NULL, counter INTEGER NOT NULL, transports TEXT NOT NULL, created INTEGER NOT NULL, last_used INTEGER);
+    CREATE TABLE IF NOT EXISTS auth_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT UNIQUE NOT NULL, name TEXT NOT NULL, scope TEXT NOT NULL, created INTEGER NOT NULL, last_used INTEGER);
     CREATE TABLE IF NOT EXISTS station_readings (ts INTEGER PRIMARY KEY, json TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS station_daily (
       date TEXT PRIMARY KEY, tmin REAL, tmax REAL, soil_sum REAL DEFAULT 0, soil_n INTEGER DEFAULT 0, soil_min REAL, soil_max REAL,

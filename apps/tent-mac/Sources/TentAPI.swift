@@ -43,11 +43,17 @@ struct TentStatus: Decodable, Sendable {
 enum TentAPI {
     struct Failure: LocalizedError { let errorDescription: String? }
 
-    static func fetch(from server: URL) async throws -> TentStatus {
+    static func fetch(from server: URL, token: String?) async throws -> TentStatus {
         var request = URLRequest(url: server.appending(path: "api/tent"), timeoutInterval: 15)
         request.cachePolicy = .reloadIgnoringLocalCacheData
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         let (data, response) = try await URLSession.shared.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 401 {
+            throw Failure(errorDescription: token == nil
+                ? "Seedplan needs an access token. Create one in its Settings, under Login, and enter it here."
+                : "Seedplan didn't accept the access token. Create a new one in its Settings, under Login.")
+        }
         guard code == 200 else { throw Failure(errorDescription: "Seedplan answered with HTTP \(code).") }
         do { return try JSONDecoder().decode(TentStatus.self, from: data) }
         catch { throw Failure(errorDescription: "That address didn't return Seedplan tent readings.") }

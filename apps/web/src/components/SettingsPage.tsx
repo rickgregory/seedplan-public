@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLogin } from "../login";
+import { LoginCard } from "./LoginCard";
 import { BED_NAME_MAX, SENSOR_NAME_MAX, VPD_STAGES } from "@seedplan/core";
 import type { Bed, BedsView, FrostAlertSettings, FrostOverrideSetting, PlantOutRule, GatewaySensor, GatewaySnapshot, HomeKitSettings, LlmSettings, Place, SettingsView, StationSettings, TentSettings } from "@seedplan/core";
 import { api } from "../api";
@@ -12,7 +14,7 @@ const pretty = (iso?: string) => (iso ? `${MONTHS[+iso.slice(iso.length - 5, iso
 /** In page order: the first column top to bottom, then the second (which is also the order on a phone). */
 const SECTIONS = [
   ["frost", "Frost dates"], ["plantout", "Plant-out"], ["station", "Weather station"], ["tent", "Grow tent"],
-  ["gateway", "Gateway monitor"], ["homekit", "Apple Home"], ["beds", "Beds"], ["ai", "AI provider"], ["location", "Location"],
+  ["gateway", "Gateway monitor"], ["homekit", "Apple Home"], ["beds", "Beds"], ["ai", "AI provider"], ["location", "Location"], ["login", "Login"],
 ] as const;
 
 function jump(id: string) {
@@ -22,6 +24,7 @@ function jump(id: string) {
 }
 
 export function SettingsPage() {
+  const { required } = useLogin();
   const { data, error, loadedAt, reload } = useSettings();
   const failed = error && <LoadError error={error} loadedAt={loadedAt} retry={reload} />;
   if (!data) return failed || <p className="mute">Loading…</p>;
@@ -30,7 +33,7 @@ export function SettingsPage() {
     <div className="settings">
       {failed}
       <nav className="jump" aria-label="Settings sections">
-        {SECTIONS.map(([id, label]) => <button key={id} type="button" className="btn" onClick={() => jump(id)}>{label}</button>)}
+        {SECTIONS.filter(([id]) => id !== "login" || required).map(([id, label]) => <button key={id} type="button" className="btn" onClick={() => jump(id)}>{label}</button>)}
       </nav>
       <div className="settingscols">
         <div>
@@ -45,6 +48,7 @@ export function SettingsPage() {
           {section("beds", <BedsCard />)}
           {section("ai", <LlmCard s={data.llm} onSaved={reload} />)}
           {section("location", <LocationCard s={data} onSaved={reload} />)}
+          {required && section("login", <LoginCard />)}
         </div>
       </div>
     </div>

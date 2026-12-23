@@ -233,6 +233,14 @@ describe("ingest script", () => {
       expect(calls).toBe(1);
     });
   });
+  it("sends its access token, and stops at once without one that works", async () => {
+    let sent: (string | undefined)[] = [];
+    const fetchFn = (async (_url: string, init: { headers: Record<string, string> }) => { sent.push(init.headers.authorization); return new Response("{}", { status: 401 }); }) as unknown as typeof fetch;
+    const run = async (token?: string) => { sent = []; const lines: string[] = []; const s = await ingestFolder({ folder: folder(["a.png", "b.png", "c.png", "d.png"]), api: "http://x", token, fetchFn, log: (l) => lines.push(l) }); return { s, text: lines.join("\n") }; };
+    const none = await run(), bad = await run("abc");
+    expect(none.s.errors).toBe(1); expect(none.text).toMatch(/needs an access token/);
+    expect(bad.s.errors).toBe(1); expect(sent).toEqual(["Bearer abc"]); expect(bad.text).toMatch(/didn't accept SEEDPLAN_TOKEN/);
+  });
   it("errors clearly on an empty folder", async () => {
     await expect(ingestFolder({ folder: folder(["notes.txt"]), api: "http://x", log: () => undefined })).rejects.toThrow(/No images/);
   });

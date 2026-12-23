@@ -490,6 +490,27 @@ body:has(dialog[open]) {
 .alertbar { display:block; width:100%; text-align:left; font:inherit; background:var(--bad-bg); color:var(--bad-ink); border:0; border-bottom:1px solid var(--bad-line); padding:8px 20px; cursor:pointer; font-weight:600; }
 .alertbar:focus-visible { outline-offset:-4px; }
 .alertbar span { font-weight:400; }
+/* ---------- login ---------- */
+main.login { display: grid; justify-items: center; align-content: start; padding-top: 12vh; }
+main.login .card { width: min(400px, 100%); }
+main.login h1 { margin: 0 0 12px; }
+dialog.ask { width: min(420px, calc(100% - 24px)); margin-top: 12vh; }
+.signin { display: grid; gap: 12px; }
+.signin p { margin: 0; }
+.signin .status:empty { display: none; }
+.warnbox { background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; }
+.login pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
+.logincard h3:not(:first-of-type) { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+ul.keys { list-style: none; margin: 0 0 12px; padding: 0; }
+ul.keys li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
+ul.keys li > span { min-width: 0; overflow-wrap: anywhere; }
+ul.keys .linkbtn { flex: none; }
+.addrow { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.addrow .f { flex: 1 1 180px; }
+.newtoken { border: 1px solid var(--accent); border-radius: 8px; padding: 12px; margin: 0 0 12px; }
+.newtoken p { margin: 0 0 8px; }
+.newtoken code { user-select: all; }
+
 .alertbox { border:1px solid var(--bad-line); background:var(--bad-bg); border-radius:8px; padding:8px 12px; margin:0 0 8px; }
 
 /* ---------- layout safety: nothing may force the page wider than the screen ---------- */

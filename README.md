@@ -1,6 +1,6 @@
 # Seedplan
 
-> **Right now, Seedplan has no login: anyone who can reach it can change its settings and run irrigation valves. Don't expose it to the internet or forward a port to it. Adding auth is on the roadmap.
+> **Putting it on a server?** Seedplan can run irrigation valves, so a deployed copy always asks for a login. Follow [docs/deploying.md](docs/deploying.md), and don't forward a port to it without the HTTPS steps there.
 
 A garden planner built around your own seed inventory. It knows where you are, pulls current weather, forecasts and
 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you
@@ -16,7 +16,7 @@ A garden planner built around your own seed inventory. It knows where you are, p
 | **Grow tent** | Live temperature, humidity and lights-on status for an indoor tent (citrus over winter, seed starting), 24-hour charts, and active alerts. A red banner shows on every page while an alert is active. |
 | **Seed inventory** | Your packets with the resolved plant info: seasons to plant, sow method (direct / transplant), days to maturity, fertility, soil-germination and growing temperatures, light. Click a row for quantity, expiration and notes. Add, edit, import and export. |
 | **Plant profiles** | Edit the crop and variety data the planner uses (seasons, days to maturity, temperatures, fertility, light, spacing, watering…). Each profile shows its source (curated / AI / you) and whether it's reviewed. |
-| **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, and AI provider/API key (see below). |
+| **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, AI provider/API key, and login (see below). |
 
 ## Setting it up
 You need [Node.js](https://nodejs.org) 22.13 or later and git. No accounts or API keys are needed for the planner, weather or garden map.
@@ -55,7 +55,7 @@ That's all the planner needs. Everything below is optional, and off until you se
 | Watering by soil moisture | An Ecowitt gateway and valve | **Irrigation** tab ([details](#irrigation-soil-moisture-watering-with-an-ecowitt-valve)). Not yet tested on a real valve |
 | Readings in Apple Home | An iPhone on the same network | **Settings → Apple Home** ([details](#apple-home-homekit)) |
 
-**Using it from your phone or other computers:** run this way, Seedplan only answers on the computer it runs on. To reach it from the rest of your home network and keep it running, follow [docs/deploying.md](docs/deploying.md).
+**Using it from your phone or other computers:** run this way, Seedplan only answers on the computer it runs on. To reach it from the rest of your home network, or from anywhere, and keep it running, follow [docs/deploying.md](docs/deploying.md).
 
 **Your data** is in one file, `apps/server/data/seedplan.db`, which git ignores. Back it up; to start again, stop the server and move it away, along with any `seedplan.db-wal` and `seedplan.db-shm` beside it.
 
@@ -178,6 +178,7 @@ None are needed on your own computer. Set them in the shell or the service file.
 | `SEEDPLAN_ALLOWED_HOSTS` | Names and addresses people use to reach a deployed Seedplan, separated by commas. Any other name gets a 403 |
 | `SEEDPLAN_DB` | Use a different database file |
 | `SEEDPLAN_API` | The Seedplan address `npm run packets` sends photos to |
+| `SEEDPLAN_TOKEN` | Access token for `npm run packets`, if that Seedplan has a login |
 | `PORT` | API port, normally 8787. The web app's proxy and the nginx example expect 8787, so change those too |
 
 ## How the weather data works
@@ -226,6 +227,7 @@ npm run packets -- ~/Pictures/packets --sort time  # pair by file time instead o
   ssh -N -L 8788:127.0.0.1:8787 you@your-server.local     # leave running in another terminal
   npm run packets -- ~/Pictures/packets --api http://localhost:8788
   ```
+  A deployed Seedplan also needs an access token: create one that can add seed packets under **Settings → Login**, and set `SEEDPLAN_TOKEN` to it.
 - The same reader is available as `POST /api/packets/ingest` (1–3 base64 images, optional `dryRun`) for a future in-app "scan packet" button.
 
 ## Grow tent
@@ -323,7 +325,7 @@ Needs macOS 15 or later on Apple silicon, and Xcode to build (tried only on macO
 apps/tent-mac/build.sh --install
 ```
 - **Allow local network access** when macOS asks, or it can't reach your server.
-- **Settings** (in the panel): open at login, and Seedplan's address (default `http://localhost:8787/`; for a server, something like `http://your-server.local/seedplan/`).
+- **Settings** (in the panel): open at login, and Seedplan's address (default `http://localhost:8787/`; for a server, something like `http://your-server.local/seedplan/`). A server also needs an access token that can read the grow tent, from Seedplan's **Settings → Login**; it's kept in your Mac's keychain.
 - **Icon:** a green leaf is normal, an orange triangle means Seedplan has an active tent alert, and a gray crossed-out Wi-Fi symbol means the reading is out of date (older than the tent's *sensor offline* time, because the sensor is silent or Seedplan can't be reached).
 - **Signing:** ad hoc, so it needs no Apple developer account but only suits the Mac it was built on.
 - **Why not a Live Activity:** macOS ends those after 8 hours, and an app can only start another while it has a window open.
@@ -355,10 +357,18 @@ sudo ufw allow from 192.168.0.0/24 to any port 5353 proto udp
 - **Tested** by pairing a software HomeKit client with the bridge on a Mac.
 
 ## Deploying
-To run Seedplan on a home server behind nginx, see [docs/deploying.md](docs/deploying.md).
+To run Seedplan on a home server behind nginx, at home or on the internet, see [docs/deploying.md](docs/deploying.md).
+
+## Login
+There is one account: yours. `npm run dev:server` needs no login, because it only answers on your own computer. Started any other way, such as the service in [docs/deploying.md](docs/deploying.md), Seedplan always asks for one.
+- **Password:** set it with `npm run password` on the computer Seedplan runs on, at least 12 characters. Run it again if you lose it.
+- **Passkeys:** under **Settings → Login** you can add your fingerprint, face or device PIN. They need HTTPS and a host name.
+- **Staying signed in:** 30 days after you last used it. Settings → Login lists the browsers signed in and can sign them out.
+- **Confirming:** watering, irrigation settings, API keys and anything that controls a device or the login ask for your password or passkey again if you haven't given it in the last 10 minutes. Stopping or pausing watering never asks.
+- **Access tokens** let the Mac app and `npm run packets` in without your password. Each can do one thing, is shown once, and can be removed at any time.
 
 ## Security notes
-The API only accepts requests addressed to `localhost`/`127.0.0.1` and, for cross-origin calls, the web app's origin (`http://localhost:5173`). Set `SEEDPLAN_ALLOWED_HOSTS=host:port,…` if you serve it elsewhere. There is no login, so don't expose the server to the internet.
+The API only accepts requests addressed to `localhost`/`127.0.0.1` and, for cross-origin calls, the web app's origin (`http://localhost:5173`). Set `SEEDPLAN_ALLOWED_HOSTS=host:port,…` if you serve it elsewhere. It listens on `127.0.0.1` only, so other computers reach it through a web server on the same machine. Passwords are stored as scrypt hashes, and sessions and tokens as SHA-256 hashes. API keys saved in Settings are stored as they are in the database file, so keep it and its backups private.
 
 ## License
 [MIT](LICENSE)
