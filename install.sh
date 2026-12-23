@@ -92,10 +92,15 @@ else
   case "$hosts" in ''|*[!A-Za-z0-9.,:_-]*) die "list only names or addresses separated by commas, such as garden.local,192.168.0.10 (no http://)." ;; esac
 fi
 
-# Only Debian and Ubuntu's own default site is simple enough to edit safely.
-nginx_plan=manual
 say "Checking nginx (sudo may ask for your password)…"
 nginx_conf=$(sudo nginx -T 2>/dev/null) || die "nginx reports a problem with its settings. Run sudo nginx -t to see it, fix it, then run this again."
+nginx_user=$(awk '$1 == "user" { sub(/;.*/, "", $2); print $2; exit }' <<<"$nginx_conf")
+if [ -n "$nginx_user" ] && ! sudo -u "$nginx_user" test -r "$repo/package.json"; then
+  die "nginx (user $nginx_user) can't read files in $repo, probably because your home folder is private. Move the repo to /srv/seedplan and run this again from there."
+fi
+
+# Only Debian and Ubuntu's own default site is simple enough to edit safely.
+nginx_plan=manual
 if grep -qE "^[[:space:]]*include[[:space:]]+$snippet;" <<<"$nginx_conf"; then nginx_plan="done"
 elif [ -f "$site" ] && [ "$(grep -cE '^[[:space:]]*server_name _;' "$site")" = 1 ]; then nginx_plan=edit; fi
 
@@ -114,11 +119,6 @@ fi
 say "Building…"
 npm ci --no-audit --no-fund
 npm run build:deploy
-
-nginx_user=$(awk '$1 == "user" { sub(/;.*/, "", $2); print $2; exit }' <<<"$nginx_conf")
-if [ -n "$nginx_user" ] && ! sudo -u "$nginx_user" test -r "$repo/apps/web/dist/index.html"; then
-  die "nginx (user $nginx_user) can't read files in $repo, probably because your home folder is private. Move the repo to /srv/seedplan and run this again from there."
-fi
 
 if [ ! -e "$unit" ]; then
   mkdir -p "$unit_dir"

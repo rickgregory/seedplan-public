@@ -41,7 +41,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: sudo apt-get update && sudo apt-get install -y nginx
+      # nginx can't read the runner's home folder, so install where docs/deploying.md says to
+      - run: sudo cp -R . /srv/seedplan && sudo chown -R "$USER" /srv/seedplan
       - run: ./install.sh --server --yes --hosts garden.test
+        working-directory: /srv/seedplan
       - name: Check the installed copy
         run: |
           curl -fsS -H 'Host: garden.test' http://127.0.0.1/seedplan/ | grep '/seedplan/assets/'
