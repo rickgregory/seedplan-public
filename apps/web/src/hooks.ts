@@ -24,7 +24,12 @@ function useLoad<T>(fn: () => Promise<T>, initial: T, keep?: string) {
     catch (e) { setError(e instanceof Error ? e.message : String(e)); return false; }
     finally { setLoading(false); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    void reload();
+    const again = () => void reload(); // whatever failed while signed out
+    window.addEventListener("seedplan:signedin", again);
+    return () => window.removeEventListener("seedplan:signedin", again);
+  }, [reload]);
   return { data, error, loading, loadedAt, reload };
 }
 

@@ -175,6 +175,27 @@ export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
+/** What the login screen needs; answered without a login. */
+export type AuthStatus = {
+  /** False only for local development. */
+  required: boolean;
+  /** A password has been set on the server. */
+  setUp: boolean;
+  signedIn: boolean;
+  /** Reached over HTTPS. */
+  secure: boolean;
+  /** At least one passkey works at this address. */
+  passkeys: boolean;
+};
+/** What an access token may do: read the grow tent, or add seed packets. */
+export type TokenScope = "tent" | "packets";
+export type AuthDetails = {
+  canAddPasskey: boolean;
+  sessions: { id: number; created: number; lastSeen: number; agent: string; current: boolean }[];
+  passkeys: { id: string; name: string; site: string; created: number; lastUsed: number | null }[];
+  tokens: { id: number; name: string; scope: TokenScope; created: number; lastUsed: number | null }[];
+};
+
 export class ApiClient {
   constructor(private baseUrl = "", private f: FetchLike = (u, i) => fetch(u, i)) {}
 
@@ -191,6 +212,22 @@ export class ApiClient {
     }
     return (await res.json()) as T;
   }
+
+  authStatus = () => this.req<AuthStatus>("GET", "/api/auth/status");
+  login = (password: string) => this.req<{ ok: true }>("POST", "/api/auth/login", { password });
+  logout = () => this.req<{ ok: true }>("POST", "/api/auth/logout");
+  logoutAll = () => this.req<{ ok: true }>("POST", "/api/auth/logout-all");
+  auth = () => this.req<AuthDetails>("GET", "/api/auth");
+  changePassword = (password: string) => this.req<AuthDetails>("PUT", "/api/auth/password", { password });
+  endSession = (id: number) => this.req<AuthDetails>("DELETE", `/api/auth/sessions/${id}`);
+  createToken = (name: string, scope: TokenScope) => this.req<{ token: string; details: AuthDetails }>("POST", "/api/auth/tokens", { name, scope });
+  deleteToken = (id: number) => this.req<AuthDetails>("DELETE", `/api/auth/tokens/${id}`);
+  /** Passkey options and answers are WebAuthn JSON, passed between the browser and the server as they are. */
+  passkeyLoginOptions = () => this.req<unknown>("POST", "/api/auth/passkeys/login-options");
+  passkeyLogin = (answer: unknown) => this.req<{ ok: true }>("POST", "/api/auth/passkeys/login", { answer });
+  passkeyAddOptions = () => this.req<unknown>("POST", "/api/auth/passkeys/add-options");
+  passkeyAdd = (name: string, answer: unknown) => this.req<AuthDetails>("POST", "/api/auth/passkeys/add", { name, answer });
+  deletePasskey = (id: string) => this.req<AuthDetails>("DELETE", `/api/auth/passkeys/${encodeURIComponent(id)}`);
 
   settings = () => this.req<SettingsView>("GET", "/api/settings");
   saveFrost = (o: FrostOverrideSetting) => this.req<SettingsView>("PUT", "/api/settings/frost", o);

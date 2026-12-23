@@ -59,7 +59,7 @@ export type Result = {
 export type Summary = { added: number; exists: number; skipped: number; dryRun: number; errors: number; unpaired?: string };
 
 export async function ingestFolder(opts: {
-  folder: string; api: string; dryRun?: boolean; sort?: "name" | "time"; log?: (s: string) => void; fetchFn?: typeof fetch;
+  folder: string; api: string; dryRun?: boolean; sort?: "name" | "time"; token?: string; log?: (s: string) => void; fetchFn?: typeof fetch;
 }): Promise<Summary> {
   const log = opts.log ?? console.log, fetchFn = opts.fetchFn ?? fetch;
   const files = listImages(opts.folder, opts.sort ?? "name");
@@ -74,10 +74,11 @@ export async function ingestFolder(opts: {
     try {
       const images = [await prepare(front), await prepare(back)];
       const res = await fetchFn(`${opts.api.replace(/\/+$/, "")}/api/packets/ingest`, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images, dryRun: !!opts.dryRun }),
+        method: "POST", headers: { "content-type": "application/json", ...(opts.token && { authorization: `Bearer ${opts.token}` }) }, body: JSON.stringify({ images, dryRun: !!opts.dryRun }),
         signal: AbortSignal.timeout(240_000),
       });
       const body = (await res.json().catch(() => ({}))) as Result & { error?: string; message?: string };
+      if (res.status === 401) throw new Error(opts.token ? "Seedplan didn't accept SEEDPLAN_TOKEN" : "This Seedplan needs an access token. Create one in Settings → Login that can add seed packets, and set SEEDPLAN_TOKEN to it");
       if (!res.ok) throw new Error(body.error ?? body.message ?? `HTTP ${res.status}`);
       const s = body.seed, name = s ? `${s.plant}${s.variety ? ` — ${s.variety}` : ""}${s.supplier ? ` (${s.supplier})` : ""}` : "?";
       const icon = { added: "✓ added", exists: "= already there", skipped: "✗ skipped", "dry-run": "• would add" }[body.status];
@@ -88,7 +89,7 @@ export async function ingestFolder(opts: {
       sum.errors++;
       const msg = e instanceof Error ? e.message : String(e);
       log(`${label}\n   ✗ error: ${msg}`);
-      if (/No API key|ECONNREFUSED|fetch failed/i.test(msg)) { log("   (stopping: fix this and re-run — already-added packets are skipped on re-run)"); break; }
+      if (/No API key|SEEDPLAN_TOKEN|access token|ECONNREFUSED|fetch failed/i.test(msg)) { log("   (stopping: fix this and re-run — already-added packets are skipped on re-run)"); break; }
     }
   }
   log(`\nDone: ${sum.added} added, ${sum.exists} already present, ${sum.skipped} skipped, ${sum.dryRun} previewed, ${sum.errors} error(s).${sum.added ? " New profile data is marked unreviewed." : ""}`);
@@ -102,6 +103,8 @@ function usage() {
   --api URL         Seedplan API (default: $SEEDPLAN_API or http://localhost:8787)
   --dry-run         read the packets and show what would be added, without saving
   --sort name|time  pair by filename (default) or by file modification time
+
+If Seedplan has a login, create an access token in Settings → Login and set SEEDPLAN_TOKEN to it.
 
 If Seedplan runs on a server behind nginx, tunnel to its API (nginx's upload limit is too small for photos):
   ssh -N -L 8788:127.0.0.1:8787 you@your-server.local      # in another terminal
@@ -118,5 +121,5 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const folder = args[0];
   if (!folder || !fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) { console.error(`Not a folder: ${folder}`); process.exit(2); }
   if (sort !== "name" && sort !== "time") { console.error("--sort must be name or time"); process.exit(2); }
-  ingestFolder({ folder, api, dryRun, sort }).then((s) => process.exit(s.errors ? 1 : 0), (e) => { console.error(String(e instanceof Error ? e.message : e)); process.exit(2); });
+  ingestFolder({ folder, api, dryRun, sort, token: process.env.SEEDPLAN_TOKEN?.trim() || undefined }).then((s) => process.exit(s.errors ? 1 : 0), (e) => { console.error(String(e instanceof Error ? e.message : e)); process.exit(2); });
 }

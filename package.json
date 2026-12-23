@@ -14,6 +14,7 @@
     "dev:monitor": "npm run dev -w @seedplan/monitor",
     "build:deploy": "npm run build:subpath -w @seedplan/web && npm run build:subpath -w @seedplan/monitor",
     "typecheck": "tsc -b packages/core apps/server apps/web apps/monitor scripts",
+    "password": "npm run password -w @seedplan/server --",
     "packets": "tsx scripts/ingest-packets.ts"
   },
   "devDependencies": {

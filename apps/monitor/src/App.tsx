@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiClient, SOIL_BANDS, agoText, durationText, gatewayProblems, moisturePct, sensorLabel, soilBand, type GatewaySensor, type GatewaySnapshot } from "@seedplan/core";
+import { ApiClient, ApiError, SOIL_BANDS, agoText, durationText, gatewayProblems, moisturePct, sensorLabel, soilBand, type GatewaySensor, type GatewaySnapshot } from "@seedplan/core";
 
 // At /seedplan/monitor/ the API is Seedplan's, one level up (/seedplan/api). In dev this is "".
 const seedplan = import.meta.env.BASE_URL.replace(/monitor\/$/, "").replace(/\/$/, "");
@@ -9,11 +9,12 @@ const REFRESH_MS = 30_000;
 function useGateway() {
   const [data, setData] = useState<GatewaySnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const reload = useCallback(async () => {
-    try { setData(await api.gateway()); setFetchedAt(Date.now()); setError(null); }
-    catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    try { setData(await api.gateway()); setFetchedAt(Date.now()); setError(null); setSignedOut(false); }
+    catch (e) { setError(e instanceof Error ? e.message : String(e)); setSignedOut(e instanceof ApiError && e.status === 401); }
     setNow(Date.now());
   }, []);
   useEffect(() => {
@@ -24,7 +25,7 @@ function useGateway() {
     document.addEventListener("visibilitychange", back);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", back); };
   }, [reload]);
-  return { data, error, fetchedAt, now, reload };
+  return { data, error, signedOut, fetchedAt, now, reload };
 }
 
 function Values({ items }: { items: { label: string; value: string }[] }) {
@@ -82,7 +83,7 @@ function SensorCard({ s, now }: { s: GatewaySensor; now: number }) {
 }
 
 export function App() {
-  const { data, error, fetchedAt, now, reload } = useGateway();
+  const { data, error, signedOut, fetchedAt, now, reload } = useGateway();
   const problems = data ? gatewayProblems(data) : [];
   const g = data?.gateway;
   return (
@@ -92,7 +93,8 @@ export function App() {
         <a href={`${seedplan}/`}>Seedplan</a>
       </header>
       <main>
-        {error && <div className="problem bad" role="alert">Can't reach the server ({error}).{fetchedAt && ` Showing data from ${agoText(fetchedAt, now)}.`}</div>}
+        {signedOut && <div className="problem bad" role="alert">You're signed out. <a href={`${seedplan}/`}>Sign in to Seedplan</a>, then come back here.</div>}
+        {error && !signedOut && <div className="problem bad" role="alert">Can't reach the server ({error}).{fetchedAt && ` Showing data from ${agoText(fetchedAt, now)}.`}</div>}
         {problems.map((p) => <div key={p.text} className={`problem ${p.level}`} role="alert">{p.text}</div>)}
         {!data ? (!error && <p className="mute">Loading…</p>)
           : !data.configured ? <p>No gateway address is set yet. Add it in Seedplan under <b>Settings → Gateway monitor</b>.</p>

@@ -150,6 +150,8 @@ struct VpdChart: View {
 struct SettingsFields: View {
     let monitor: TentMonitor
     @State private var server = ""
+    @State private var token = ""
+    @State private var tokenProblem: String?
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginProblem: String?
 
@@ -164,12 +166,32 @@ struct SettingsFields: View {
                     Button("Save", action: save).disabled(server == monitor.server)
                 }
             }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Access token")
+                HStack {
+                    SecureField("Access token", text: $token).labelsHidden().onSubmit(saveToken)
+                    Button("Save", action: saveToken).disabled(token == (monitor.token ?? ""))
+                }
+                Text(tokenProblem ?? "Only needed if Seedplan has a login.").font(.callout).foregroundStyle(.secondary)
+            }
         }
-        .onAppear { server = monitor.server }
+        .onAppear {
+            server = monitor.server
+            token = monitor.token ?? ""
+        }
     }
 
     private func save() {
         monitor.server = server
+        Task { await monitor.refresh() }
+    }
+
+    private func saveToken() {
+        do {
+            try monitor.setToken(token)
+            token = monitor.token ?? ""
+            tokenProblem = nil
+        } catch { tokenProblem = "Couldn't save it: \(error.localizedDescription)" }
         Task { await monitor.refresh() }
     }
 

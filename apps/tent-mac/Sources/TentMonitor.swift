@@ -16,6 +16,9 @@ final class TentMonitor {
         didSet { UserDefaults.standard.set(server, forKey: "server") }
     }
 
+    /// Kept in the Keychain, never in the preferences file.
+    private(set) var token = Keychain.token
+
     @ObservationIgnored private let log = Logger(subsystem: "net.seedplan.tent", category: "monitor")
     @ObservationIgnored private var refreshing = false
     @ObservationIgnored private var napBlocker: (any NSObjectProtocol)?
@@ -46,13 +49,19 @@ final class TentMonitor {
         }
     }
 
+    func setToken(_ new: String) throws {
+        let new = new.trimmingCharacters(in: .whitespacesAndNewlines)
+        try Keychain.save(new.isEmpty ? nil : new)
+        token = new.isEmpty ? nil : new
+    }
+
     func refresh() async {
         guard !refreshing else { return }
         refreshing = true
         defer { refreshing = false }
         if let serverURL {
             do {
-                let fresh = try await TentAPI.fetch(from: serverURL)
+                let fresh = try await TentAPI.fetch(from: serverURL, token: token)
                 status = fresh
                 problem = fresh.enabled ? nil : "The grow tent is turned off in Seedplan's settings."
             } catch {

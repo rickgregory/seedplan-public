@@ -6,7 +6,9 @@ import { z } from "zod";
 import {
   CropProfile, VarietyProfile, SeedInput, parseSeedCsv, seedsToCsv, matchSeed, resolveProfile, viabilityWarning, planProfile, plantByDates, ProfileFields, type PlantBy, nextActions, startNews, bedTime, slotBounds, type NewsEntry,
 } from "@seedplan/core";
+import "./env";
 import * as D from "./db";
+import { isSetUp, protect } from "./auth";
 import { compressResponses } from "./compress";
 import { bedsView, deleteBed, saveBed } from "./beds";
 import { StaleGarden, UnknownGarden, allGardens, createGarden, deleteGarden, duplicateGarden, getGarden, listGardens, saveGarden } from "./gardens";
@@ -29,24 +31,18 @@ import { createStationService, latestFields, observedDays, measuredSoil, station
 import { deleteSetting, getPlantOutRule, getSavedLocation, moveTo, saveLocation, savePlantOutRule, effectiveFrost, publicLlm, resetLlm, resolveLlm, saveFrost, saveLlm } from "./settings";
 import { createWeatherService, loadLocation, type WeatherService } from "./weather";
 
-// Minimal .env loader (no dependency).
-for (const f of [path.resolve(D.DATA_DIR, "../../../.env")]) {
-  if (fs.existsSync(f)) for (const l of fs.readFileSync(f, "utf8").split("\n")) {
-    const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-  }
-}
-
-declare module "fastify" { interface FastifyInstance { station: StationService; tent: TentService; irrigation: IrrigationService; gateway: GatewayMonitor; homekit: HomeKitService; frost: FrostWatch; saveSoilForecast: () => Promise<number> } }
+declare module "fastify" { interface FastifyInstance { auth: ReturnType<typeof protect>; station: StationService; tent: TentService; irrigation: IrrigationService; gateway: GatewayMonitor; homekit: HomeKitService; frost: FrostWatch; saveSoilForecast: () => Promise<number> } }
 
 export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: Complete, stationSvc?: StationService, vision?: Vision, tentSvc?: TentService, irrigationSvc?: IrrigationService, gatewaySvc?: GatewayMonitor, homekitSvc?: HomeKitService) {
-  const app = Fastify({ logger: false });
+  // Only a proxy on this computer can say who the real visitor is and whether they came by HTTPS.
+  const app = Fastify({ logger: false, trustProxy: "loopback" });
   // The API can change settings (including where API keys are sent), so only the local web app may call it from a browser:
   // CORS allowlist + Host check (blocks DNS-rebinding). Extra hosts/origins can be added via SEEDPLAN_ALLOWED_HOSTS ("host[:port],…").
   const extra = (process.env.SEEDPLAN_ALLOWED_HOSTS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const hostOk = (h: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(h) || extra.includes(h);
   const originOk = (o: string) => { try { const u = new URL(o); return /^(localhost|127\.0\.0\.1)$/.test(u.hostname) ? u.port === "5173" : extra.includes(u.host); } catch { return false; } };
-  app.addHook("onRequest", async (req, reply) => { if (!hostOk(req.headers.host ?? "")) { reply.code(403).send({ error: "Forbidden host" }); } });
+  app.addHook("onRequest", async (req, reply) => { if (!hostOk(req.headers.host ?? "")) return reply.code(403).send({ error: "Forbidden host" }); });
+  app.decorate("auth", protect(app, db));
   app.register(cors, { origin: (o, cb) => cb(null, !o || originOk(o)), methods: ["GET", "POST", "PUT", "DELETE"] });
 
   compressResponses(app);
@@ -462,6 +458,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+  if (process.argv.includes("--local")) process.env.SEEDPLAN_LOCAL = "1"; // npm run dev:server: no login on this computer
   const db = D.openDb();
   D.loadCurated(db);
   D.seedInventoryIfEmpty(db);
@@ -469,6 +466,7 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const app = buildApp(db);
   app.listen({ port, host: "127.0.0.1" }).then(async () => {
     console.log(`seedplan server on http://127.0.0.1:${port}`);
+    if (!isSetUp(db) && process.env.SEEDPLAN_LOCAL !== "1") console.warn("no password set: nobody can sign in until you run `npm run password`");
     await app.station.apply(); // opens the weather-station receiver only if enabled in Settings
     // Irrigation evaluation every 5 minutes (a no-op unless a gateway and zones are configured; automatic runs are opt-in and locked until verified)
     const timer = setInterval(() => void app.irrigation.tick().catch((e) => console.warn("irrigation tick:", e instanceof Error ? e.message : e)), 5 * 60_000);

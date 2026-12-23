@@ -2,7 +2,7 @@
 
 One way to run Seedplan on a Linux server on your home network, using nginx and systemd. The examples assume the repo is at `/srv/seedplan`, owned by your own user, and served at `http://your-server.local/seedplan/`; change these to suit.
 
-**There is no login, so don't expose it to the internet.**
+A deployed Seedplan always asks for a login. On a home network it can run over plain HTTP; to reach it from anywhere else, follow [Putting it on the internet](#putting-it-on-the-internet) as well.
 
 ## First-time setup
 Needs git, nginx and Node 22.13 or later on the server.
@@ -38,7 +38,60 @@ systemctl --user daemon-reload
 systemctl --user enable --now seedplan-api.service
 ```
 4. **Install the nginx snippet** (see *Web server config* below) and add `include /etc/nginx/snippets/apps/seedplan.conf;` inside your nginx `server` block. If the repo isn't at `/srv/seedplan`, change the paths in the snippet first.
-5. **Open `http://your-server.local/seedplan/`** and carry on from step 2 of [Setting it up](../README.md#setting-it-up). A page that loads but shows errors usually means the name you used isn't in `SEEDPLAN_ALLOWED_HOSTS`.
+5. **Set the password**, as the same user the service runs as. Nobody can sign in until you do:
+```bash
+cd /srv/seedplan
+npm run password
+```
+   If the service sets `SEEDPLAN_DB`, set it here too: the command prints the database it's using, and it must be the one the service uses.
+6. **Open `http://your-server.local/seedplan/`**, sign in, and carry on from step 2 of [Setting it up](../README.md#setting-it-up). A page that loads but shows errors usually means the name you used isn't in `SEEDPLAN_ALLOWED_HOSTS`.
+
+## Putting it on the internet
+You need a domain name that points at your home, and to be able to forward ports on your router. The login is only as private as the connection, so Seedplan refuses visitors from outside your home network unless they come by HTTPS.
+
+*These steps haven't been tried from start to finish on a real domain. If something doesn't match what you see, trust nginx's and Certbot's own instructions, and please open an issue.*
+
+1. **Get it working at home first**, with a password of its own that you use nowhere else.
+2. **Point the name at your home:** a DNS record for, say, `garden.example.com` with your public address (use your DNS provider's dynamic DNS if that address changes).
+3. **Forward ports 80 and 443** on the router to the server, **and nothing else for Seedplan**. In particular never forward 8787 (the API), 8788 (the weather station receiver) or 51827 (Apple Home).
+4. **Give the name its own nginx server block**, for example in `/etc/nginx/sites-available/garden`, linked from `sites-enabled`:
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name garden.example.com;
+    include /etc/nginx/snippets/apps/seedplan.conf;
+}
+```
+5. **Get a certificate** with [Certbot](https://certbot.eff.org) and its nginx plugin. It adds HTTPS to that block, sends plain HTTP to it, and renews the certificate by itself:
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d garden.example.com
+sudo certbot renew --dry-run
+```
+6. **Tell Seedplan the name:** add `garden.example.com` to `SEEDPLAN_ALLOWED_HOSTS` in the service file, then:
+```bash
+systemctl --user daemon-reload && systemctl --user restart seedplan-api.service
+```
+7. **Check it from outside**, on a phone with Wi-Fi turned off. `https://garden.example.com/seedplan/` should ask you to sign in, and `http://` should turn into `https://`.
+8. **Then tell browsers to insist on HTTPS:** uncomment the `Strict-Transport-Security` line in `/etc/nginx/snippets/apps/seedplan.conf` and reload nginx. It covers everything on that host name for a year, so skip it if anything else there needs plain HTTP.
+9. **Add a passkey** under **Settings → Login**, at the `https://` address. A passkey works only at the name where you added it.
+
+**Before you leave it running:**
+- [ ] Only 80 and 443 are forwarded, and the server's firewall doesn't let 8787 in.
+- [ ] The password is long and used nowhere else.
+- [ ] The server's own updates, nginx and Node install themselves or are on your calendar, and you update Seedplan now and then.
+- [ ] Backups are kept somewhere other than the server. They hold any API keys saved in Settings, so keep them private.
+
+**Another proxy (Caddy, Traefik, a tunnel)** works if it runs on the same computer as Seedplan and passes on the original `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. Seedplan only believes those headers from its own computer, and refuses sign-ins without them.
+
+**"Seedplan needs HTTPS when it's reached from outside your home network"**, while you're at home, means your browser reached the server at a public address, often a public IPv6 one. Use the `https://` address, or the server's local name or IPv4 address.
+
+## The login
+- **Lost the password?** Run `npm run password` on the server again. It signs out every browser and keeps passkeys and access tokens.
+- **Think someone got in?** `npm run password -- --revoke-all` removes every passkey and access token too. Then replace any API keys saved in Settings with your provider.
+- **Failed sign-ins** are in the service's journal with the address they came from. After 5 from one address each further try has to wait, up to 15 minutes.
+- **What it protects:** everything the API serves. The page itself (the app's code, with none of your data) loads for anyone.
 
 ## How it fits together
 - **Web:** nginx serves the static build from `apps/web/dist/` (the gateway monitor is in `dist/monitor/`) at `/seedplan/` and proxies `/seedplan/api/` to the API on `127.0.0.1:8787` (`/etc/nginx/snippets/apps/seedplan.conf`).
@@ -57,6 +110,8 @@ sudo nginx -t && sudo systemctl reload nginx
 If `nginx -t` reports a problem, copy the backup back; the running server is unchanged until a reload succeeds.
 
 ## Updating
+**Coming from a version without a login?** After the update everyone is locked out until you run `npm run password` on the server. The Mac app and `npm run packets` then need an access token from **Settings → Login**. Install the new nginx snippet as well.
+
 On the server:
 ```bash
 cd /srv/seedplan
@@ -78,7 +133,7 @@ Then check it:
 systemctl --user is-active seedplan-api.service             # active
 journalctl --user -u seedplan-api.service -n 20 --no-pager  # "seedplan server on http://127.0.0.1:8787"
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/seedplan/            # 200
-curl -s http://localhost/seedplan/api/plan | head -c 200                        # JSON
+curl -s http://localhost/seedplan/api/auth/status                               # JSON with "required":true,"setUp":true
 ```
 - A `status=143` line in the journal right after a restart is just the old process being stopped; it's normal.
 - The static files go live at step 4 while the API still runs the old code until step 5, so do the two steps back to back.
