@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getBeds } from "./beds";
 import * as D from "./db";
 import { allGardens, getGarden } from "./gardens";
+import { readInput } from "./input";
 
 type Db = D.Db;
 export class UnknownPlanting extends Error { constructor() { super("That planting no longer exists."); } }
@@ -56,7 +57,7 @@ export function addHarvest(db: Db, id: number, body: unknown): Planting {
 }
 /** Take back a pick, matched by what it says so a list changed elsewhere can't lose the wrong one. */
 export function removeHarvest(db: Db, id: number, body: unknown): Planting {
-  const p = getPlanting(db, id), h = Harvest.parse(body);
+  const p = getPlanting(db, id), h = readInput(Harvest, body);
   const at = p.harvests.findIndex((x) => x.date === h.date && x.amount === h.amount && x.unit === h.unit);
   if (at < 0) throw new StalePlanting("That pick is already gone. Reload to see the log as it is.");
   return saveHarvests(db, p, p.harvests.filter((_, i) => i !== at));
@@ -68,7 +69,7 @@ const Step = z.object({ action: z.enum(["start", "sow", "plant", "clear"]), date
 
 /** Record that the next step happened, and take seeds from the packet only if a number was given. */
 export function advancePlanting(db: Db, id: number, body: unknown): Planting {
-  const s = Step.parse(body), p = getPlanting(db, id), next = nextStep(p);
+  const s = readInput(Step, body), p = getPlanting(db, id), next = nextStep(p);
   if (next?.action !== s.action) throw new StalePlanting("This planting has moved on already. Reload to see where it is.");
   const { id: _id, gardenId: _garden, ...input } = p;
   void _id; void _garden;
@@ -89,7 +90,7 @@ export function advancePlanting(db: Db, id: number, body: unknown): Planting {
 }
 /** What actually happened may not match the plan (planted after the planned clear-out, say): only the date itself is checked. */
 function parseDone<T extends PlantingInput>(p: T): T {
-  for (const d of [p.startedOn, p.plantedOn, p.removedOn]) if (d !== null) z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date.").parse(d);
+  for (const d of [p.startedOn, p.plantedOn, p.removedOn]) if (d !== null) readInput(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date."), d);
   return p;
 }
 

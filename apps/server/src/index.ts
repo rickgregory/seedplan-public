@@ -25,6 +25,7 @@ import { applySuggestion, zoneSuggestions } from "./irrigation/suggest";
 import { saveSoilPredictions, soilAccuracy } from "./soil-log";
 import { createGatewayMonitor, type GatewayMonitor } from "./gateway-monitor";
 import { createHomeKit, saveHomeKitConfig, type HomeKitService } from "./homekit";
+import { InputError, errorText, readInput } from "./input";
 import { applyPacket, knownNames, readPacket } from "./packets";
 import { createTentService, saveNotify, saveTentConfig, type TentService } from "./tent";
 import { createStationService, latestFields, observedDays, measuredSoil, stationLight, stationHourlyAir, saveStationConfig, unpairStation, pairStation, type StationService, localDate } from "./station";
@@ -46,6 +47,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   app.register(cors, { origin: (o, cb) => cb(null, !o || originOk(o)), methods: ["GET", "POST", "PUT", "DELETE"] });
 
   compressResponses(app);
+  app.setErrorHandler((e, _req, reply) => (e instanceof InputError ? reply.code(400).send({ error: e.message }) : reply.send(e)));
 
   const view = () => {
     const crops = D.listCrops(db), varieties = D.listVarieties(db);
@@ -68,23 +70,23 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   });
 
   app.post("/api/seeds", async (req, reply) => {
-    const s = SeedInput.parse(req.body);
+    const s = readInput(SeedInput, req.body);
     try { reply.code(201); return { id: D.insertSeed(db, s) }; }
     catch { reply.code(409); return { error: "A seed with the same Plant + Variety + Supplier already exists." }; }
   });
   app.put<{ Params: { id: string } }>("/api/seeds/:id", async (req, reply) => {
     const id = Number(req.params.id);
     if (!D.getSeedRow(db, id)) { reply.code(404); return { error: "not found" }; }
-    D.updateSeed(db, id, SeedInput.parse(req.body));
+    D.updateSeed(db, id, readInput(SeedInput, req.body));
     return { ok: true };
   });
   app.delete<{ Params: { id: string } }>("/api/seeds/:id", async (req) => { D.deleteSeed(db, Number(req.params.id)); return { ok: true }; });
 
   // Additive import. apply=false returns a preview only.
   app.post("/api/seeds/import", async (req, reply) => {
-    const body = z.object({ csv: z.string(), apply: z.boolean().default(false) }).parse(req.body);
+    const body = readInput(z.object({ csv: z.string(), apply: z.boolean().default(false) }), req.body);
     let rows;
-    try { rows = parseSeedCsv(body.csv); } catch (e) { reply.code(400); return { error: String(e instanceof Error ? e.message : e) }; }
+    try { rows = parseSeedCsv(body.csv); } catch (e) { reply.code(400); return { error: errorText(e) }; }
     const plan = body.apply ? D.applyImport(db, rows) : D.planImport(db, rows);
     return { applied: body.apply, ...plan, summary: { added: plan.added.length, changed: plan.changed.length, unchanged: plan.unchanged } };
   });
@@ -111,11 +113,11 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   app.get("/api/crops", async () => view().crops);
   app.get("/api/varieties", async () => view().varieties);
   app.put<{ Params: { id: string } }>("/api/crops/:id", async (req) => {
-    const c = CropProfile.parse({ ...(req.body as object), id: req.params.id, source: "user" });
+    const c = readInput(CropProfile, { ...(req.body as object), id: req.params.id, source: "user" });
     D.saveCrop(db, c); return c;
   });
   app.put<{ Params: { id: string } }>("/api/varieties/:id", async (req) => {
-    const v = VarietyProfile.parse({ ...(req.body as object), id: req.params.id, source: "user" });
+    const v = readInput(VarietyProfile, { ...(req.body as object), id: req.params.id, source: "user" });
     D.saveVariety(db, v); return v;
   });
   app.post<{ Params: { id: string } }>("/api/crops/:id/review", async (req, reply) => {
@@ -149,7 +151,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
       const c = complete ?? (() => { const r = resolved(); return makeComplete(r.cfg, r.env); })();
       const read = await readPacket(v, body.data.images.map((i) => ({ mediaType: i.mediaType, data: i.data })), knownNames(db));
       return await applyPacket(db, read, { dryRun: body.data.dryRun, complete: c, files: body.data.images.map((i) => i.name).filter((n): n is string => !!n) });
-    } catch (e) { reply.code(502); return { error: String(e instanceof Error ? e.message : e) }; }
+    } catch (e) { reply.code(502); return { error: errorText(e) }; }
   });
 
   /**
@@ -193,7 +195,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
 
   // LLM fill-in for a seed with no crop/variety profile. Saved unreviewed.
   app.post("/api/enrich", async (req, reply) => {
-    const { seedId } = z.object({ seedId: z.number() }).parse(req.body);
+    const { seedId } = readInput(z.object({ seedId: z.number() }), req.body);
     const s = D.getSeedRow(db, seedId);
     if (!s) { reply.code(404); return { error: "seed not found" }; }
     try {

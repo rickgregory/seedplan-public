@@ -4,6 +4,7 @@ import * as D from "./db";
 import { extractJson } from "./enrich";
 import type { Complete } from "./llm";
 import { allPlantings } from "./plantings";
+import { errorText } from "./input";
 
 type Db = D.Db;
 export class UnknownCompanion extends Error { constructor() { super("That pair no longer exists."); } }
@@ -95,5 +96,5 @@ export async function suggestCompanions(db: Db, complete: Complete): Promise<{ a
     }
     return { added, message: added ? `Added ${added} pair${added > 1 ? "s" : ""}, marked unreviewed. Check them on each plant's profile.` : "No new pairs were suggested." };
   }
-  throw new Error(`Suggestion failed validation: ${String(lastErr)}`);
+  throw new Error(`Suggestion failed validation: ${errorText(lastErr)}`);
 }

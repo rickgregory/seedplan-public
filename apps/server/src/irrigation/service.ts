@@ -4,6 +4,7 @@ import { fieldNames } from "../sensor-names";
 import { getSetting, setSetting } from "../settings";
 import { latestReading } from "../station";
 import { GatewayClient, validateGatewayHost, type GatewayConfig, type ValveInfo } from "./gateway";
+import { readInput } from "../input";
 
 /**
  * Irrigation: reads soil moisture (from the Ecowitt station), the forecast and run history, tells you when a zone needs water,
@@ -273,7 +274,7 @@ export function createIrrigationService(db: Db, deps: {
       log("info", `Gateway set to ${host}.`);
     },
     saveZone(input: unknown) {
-      const parsed = ZoneConfig.parse(input), c = load();
+      const parsed = readInput(ZoneConfig, input), c = load();
       // A save that says nothing about beds (an older page, say) keeps the links.
       const z = { ...parsed, beds: parsed.beds ?? c.zones.find((o) => o.id === parsed.id)?.beds };
       const taken = c.zones.find((o) => o.id !== z.id && o.beds?.some((b) => z.beds?.some((x) => x.gardenId === b.gardenId && x.shapeId === b.shapeId)));
