@@ -3,6 +3,13 @@ import * as D from "./db";
 import { createGarden, saveGarden } from "./gardens";
 import { buildApp } from "./index";
 import { createPlanting } from "./plantings";
+import type { WeatherService } from "./weather";
+
+/** A mild, dry week, so the test doesn't wait for a real forecast. */
+const weather = {
+  location: { name: "Test", lat: 47.6, lon: -122.3, timezone: "UTC" },
+  forecast: async () => ({ forecast: Array.from({ length: 7 }, (_, i) => ({ date: new Date(Date.now() + i * 86400000).toISOString().slice(0, 10), tmin: 50, tmax: 70, precip: 0 })) }),
+} as unknown as WeatherService;
 
 describe("zone suggestions API", () => {
   const setup = () => {
@@ -10,7 +17,7 @@ describe("zone suggestions API", () => {
     const g = createGarden(db, { name: "Yard", widthIn: 240, heightIn: 240 });
     saveGarden(db, g.id, { name: "Yard", widthIn: 240, heightIn: 240, revision: g.revision, nodes: [{ id: "a", name: "Bed A", kind: "bed", type: "rect", x: 0, y: 0, w: 96, h: 48, drip: { emitterIn: 12, lineIn: 12, gph: 0.9 } }] });
     createPlanting(db, g.id, { shapeId: "a", name: "Spinach", cropId: "spinach", patch: { x: 0, y: 0, w: 24, h: 24 }, method: "direct", date: "2026-01-01", status: "growing", plantedOn: "2026-01-01" });
-    const app = buildApp(db);
+    const app = buildApp(db, weather);
     const zone = { name: "Zone", valve: { id: 1, model: 1 }, moistureChannels: [1], beds: [{ gardenId: g.id, shapeId: "a" }] };
     return { app, zone };
   };
