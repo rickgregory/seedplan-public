@@ -1,6 +1,6 @@
 # Seedplan
 
-> **Keep it on your home network.** Seedplan has no login: anyone who can reach it can change its settings and run irrigation valves. Don't expose it to the internet or forward a port to it.
+> **Right now, Seedplan has no login: anyone who can reach it can change its settings and run irrigation valves. Don't expose it to the internet or forward a port to it. Adding auth is on the roadmap.
 
 A garden planner built around your own seed inventory. It knows where you are, pulls current weather, forecasts and
 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you
