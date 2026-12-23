@@ -1,6 +1,7 @@
 import { CropProfile, ProfileFields, VarietyProfile, WaterNeed } from "@seedplan/core";
 import { z } from "zod";
 import type { Complete } from "./llm";
+import { errorText } from "./input";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -63,7 +64,7 @@ ${SCHEMA_HELP}`;
       return { crop, variety: v };
     } catch (e) { lastErr = e; }
   }
-  throw new Error(`Enrichment failed validation: ${String(lastErr)}`);
+  throw new Error(`Enrichment failed validation: ${errorText(lastErr)}`);
 }
 
 /** Ask the model only for how long one planting keeps producing (used to fill gaps in existing profiles). */
@@ -80,7 +81,7 @@ Reply with ONLY JSON: {"min": n, "max": n}`;
       return { min: Math.round(h.min), max: Math.round(h.max) };
     } catch (e) { lastErr = e; }
   }
-  throw new Error(`Harvest lookup failed validation: ${String(lastErr)}`);
+  throw new Error(`Harvest lookup failed validation: ${errorText(lastErr)}`);
 }
 
 /** Ask the model only for how a plant should be watered (used to fill gaps in existing profiles). */
@@ -93,5 +94,5 @@ Reply with ONLY JSON: ${WATER_HELP}`;
     const text = await complete(attempt ? `${prompt}\n\nYour previous reply was invalid (${String(lastErr)}). Reply with only the JSON.` : prompt);
     try { return aiWater(WaterReply.parse(extractJson(text))); } catch (e) { lastErr = e; }
   }
-  throw new Error(`Watering lookup failed validation: ${String(lastErr)}`);
+  throw new Error(`Watering lookup failed validation: ${errorText(lastErr)}`);
 }

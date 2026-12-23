@@ -4,6 +4,7 @@ import type { Db } from "./db";
 import * as D from "./db";
 import { enrich, extractJson } from "./enrich";
 import type { Complete, Image, Vision } from "./llm";
+import { errorText } from "./input";
 
 /** What the model reads off a seed packet (front + back photos). Anything not printed is simply absent. */
 export const PacketRead = z.object({
@@ -77,7 +78,7 @@ export async function readPacket(vision: Vision, images: Image[], known: Known):
     const text = await vision(attempt ? `${prompt}\n\nYour previous reply was invalid (${String(lastErr)}). Reply with only the JSON object.` : prompt, images);
     try { return PacketRead.parse(stripNulls(extractJson(text))); } catch (e) { lastErr = e; }
   }
-  throw new Error(`Couldn't read the packet: ${String(lastErr instanceof Error ? lastErr.message : lastErr).slice(0, 300)}`);
+  throw new Error(`Couldn't read the packet: ${errorText(lastErr).slice(0, 300)}`);
 }
 
 // ---------- applying a reading to the database ----------
