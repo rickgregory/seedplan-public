@@ -43,6 +43,16 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y nginx
       # nginx can't read the runner's home folder, so install where docs/deploying.md says to
       - run: sudo cp -R . /srv/seedplan && sudo chown -R "$USER" /srv/seedplan
+      - name: A dry run and a check change nothing
+        working-directory: /srv/seedplan
+        run: |
+          ./install.sh --server --dry-run --hosts garden.test | tee /tmp/plan
+          grep "add a line to nginx's default site" /tmp/plan
+          test ! -e ~/.config/systemd/user/seedplan-api.service
+          test ! -e /etc/nginx/snippets/apps/seedplan.conf
+          test ! -e node_modules
+          if ./install.sh --check > /tmp/check; then exit 1; fi
+          grep "Seedplan isn't installed" /tmp/check
       - run: ./install.sh --server --yes --hosts garden.test
         working-directory: /srv/seedplan
       - name: Check the installed copy
@@ -52,6 +62,9 @@ jobs:
           curl -fsS -H 'Host: garden.test' http://127.0.0.1/seedplan/api/auth/status | grep '"required":true'
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: garden.test' http://127.0.0.1/seedplan/api/seeds)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: other.test' http://127.0.0.1/seedplan/api/auth/status)" = 403
+          if /srv/seedplan/install.sh --check > /tmp/check; then exit 1; fi # no password yet
+          grep 'The API is running' /tmp/check
+          grep 'No password is set' /tmp/check
       - if: failure()
         run: |
           export XDG_RUNTIME_DIR="/run/user/$(id -u)"
