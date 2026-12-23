@@ -43,7 +43,7 @@ export const ZoneConfig = z.object({
   valve: z.object({ id: z.number().int().min(0), model: z.number().int().min(1).max(3) }),
   /** Ecowitt soil-moisture channels (WH51 channels 1–16) averaged for this zone. */
   moistureChannels: z.array(z.number().int().min(1).max(16)).min(1).max(16),
-  rules: ZoneRules.default({}),
+  rules: ZoneRules.prefault({}),
   /** Beds on the garden map this zone waters, used only to suggest rules. */
   beds: z.array(ZoneBed).max(24).optional(),
 });

@@ -255,7 +255,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   });
   // Plant-by dates for many profiles at once (the bulk table), keyed as sent; one bad profile doesn't stop the rest.
   app.post("/api/plantby/batch", async (req, reply) => {
-    const body = z.record(z.unknown()).safeParse(req.body);
+    const body = z.record(z.string(), z.unknown()).safeParse(req.body);
     if (!body.success || Object.keys(body.data).length > 1000) { reply.code(400); return { error: "Send an object of profiles, keyed by id." }; }
     let ctx: Awaited<ReturnType<typeof wx.planContext>>;
     try { ctx = await wx.planContext(); } catch (e) { reply.code(502); return { error: String(e instanceof Error ? e.message : e) }; }

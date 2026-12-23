@@ -20,8 +20,8 @@ export const MIN_SIDE_IN = 1;
 export type Point = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
-const coord = z.number().finite().min(-10 * CANVAS_MAX_IN).max(10 * CANVAS_MAX_IN);
-const side = z.number().finite().positive().max(10 * CANVAS_MAX_IN);
+const coord = z.number().min(-10 * CANVAS_MAX_IN).max(10 * CANVAS_MAX_IN);
+const side = z.number().positive().max(10 * CANVAS_MAX_IN);
 const PointSchema = z.object({ x: coord, y: coord });
 const common = {
   id: z.string().min(1).max(40),
@@ -51,10 +51,10 @@ export type Shape = BoxShape | PolygonShape;
 export type Group = { id: string; name: string; type: "group"; children: GardenNode[] };
 export type GardenNode = Shape | Group;
 
-export const GardenNodeSchema: z.ZodType<GardenNode, z.ZodTypeDef, unknown> = z.lazy(() =>
+export const GardenNodeSchema: z.ZodType<GardenNode> = z.lazy(() =>
   z.union([BoxShapeSchema, PolygonSchema, z.object({ ...common, type: z.literal("group"), children: z.array(GardenNodeSchema).min(1) })]));
 
-const canvasSide = z.number().finite().min(CANVAS_MIN_IN, "The canvas must be at least 1 ft on each side.").max(CANVAS_MAX_IN, "The canvas can be at most 2,000 ft on each side.");
+const canvasSide = z.number().min(CANVAS_MIN_IN, "The canvas must be at least 1 ft on each side.").max(CANVAS_MAX_IN, "The canvas can be at most 2,000 ft on each side.");
 export const GardenInput = z.object({
   name: z.string().trim().min(1, "Give the canvas a name.").max(GARDEN_NAME_MAX, `Keep the name to ${GARDEN_NAME_MAX} characters.`),
   widthIn: canvasSide,

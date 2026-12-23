@@ -31,8 +31,8 @@ export const PlantingInput = z.object({
   /** Kept with the planting, so it still reads right if the packet is edited or deleted. */
   name: z.string().trim().min(1, "Say what's being planted.").max(PLANTING_NAME_MAX),
   cropId: z.string().max(120).nullable().default(null),
-  patch: z.object({ x: z.number().finite(), y: z.number().finite(), w: z.number().finite().positive(), h: z.number().finite().positive() }),
-  spacingIn: z.number().finite().positive("Spacing must be more than 0.").max(1200).nullable().default(null),
+  patch: z.object({ x: z.number(), y: z.number(), w: z.number().positive(), h: z.number().positive() }),
+  spacingIn: z.number().positive("Spacing must be more than 0.").max(1200).nullable().default(null),
   method: z.enum(PLANT_METHODS),
   /** Planned indoor start. */
   startDate: maybeDay,
@@ -46,8 +46,8 @@ export const PlantingInput = z.object({
   removedOn: maybeDay,
   notes: z.string().max(500).default(""),
 }).superRefine((p, ctx) => {
-  if (p.endDate && p.endDate < p.date) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "The clear-out date is before the planting date." });
-  if (p.method === "indoors" && p.startDate && p.startDate > p.date) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "The indoor start is after the plant-out date." });
+  if (p.endDate && p.endDate < p.date) ctx.addIssue({ code: "custom", message: "The clear-out date is before the planting date." });
+  if (p.method === "indoors" && p.startDate && p.startDate > p.date) ctx.addIssue({ code: "custom", message: "The indoor start is after the plant-out date." });
 });
 export type PlantingInput = z.infer<typeof PlantingInput>;
 /** Picks are logged one at a time, not saved with the rest of the form, so an open editor can't overwrite them. */

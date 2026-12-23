@@ -346,7 +346,7 @@ export function protect(app: FastifyInstance, db: Db, { now = () => Date.now() }
   });
   app.post("/api/auth/passkeys/add", async (req, reply) => {
     if (!passkeysPossible(req)) return noPasskeys(reply);
-    const body = z.object({ name: Name, answer: z.object({}).passthrough() }).safeParse(req.body);
+    const body = z.object({ name: Name, answer: z.looseObject({}) }).safeParse(req.body);
     if (!body.success) return invalid(reply, body.error);
     try {
       const v = await verifyRegistrationResponse({ response: body.data.answer as never, expectedChallenge: answered(addUse(req)), expectedOrigin: originOf(req), expectedRPID: hostname(req), requireUserVerification: true });

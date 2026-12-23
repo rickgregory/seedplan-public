@@ -15,7 +15,7 @@ export const HARVESTS_MAX = 500;
 export const Harvest = z.object({
   date: z.string().refine((s) => { try { return /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s; } catch { return false; } }, "Enter a date."),
   /** null: picked, but nobody weighed or counted it. */
-  amount: z.number().finite().positive("The amount must be more than 0.").max(100_000).nullable().default(null),
+  amount: z.number().positive("The amount must be more than 0.").max(100_000).nullable().default(null),
   unit: z.enum(HARVEST_UNITS).default("lb"),
 });
 export type Harvest = z.infer<typeof Harvest>;

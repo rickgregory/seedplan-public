@@ -1,3 +1,4 @@
+import "./zoderrors";
 export * from "./drafts";
 export * from "./schemas";
 export * from "./water";
