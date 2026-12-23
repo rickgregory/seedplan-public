@@ -6,6 +6,27 @@ A garden planner built around your own seed inventory. It knows where you are, p
 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you
 **when to start seeds indoors, when to transplant, and when to direct sow**.
 
+## Quick start
+You need [Node.js](https://nodejs.org) 22.13 or later and git.
+
+**On your own computer** (Mac or Linux; on Windows, run `npm install` instead of `./install.sh`):
+```bash
+git clone https://github.com/rickgregory/seedplan-public.git
+cd seedplan-public
+./install.sh
+npm start
+```
+Then open <http://localhost:5173> and [set your location](#setting-it-up).
+
+**On a Linux home server**, to use it from your phone and other computers, you also need nginx and systemd:
+```bash
+sudo mkdir -p /srv/seedplan && sudo chown "$USER" /srv/seedplan
+git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
+cd /srv/seedplan
+./install.sh --server
+```
+It lists what it will change and asks before it starts. More in [docs/deploying.md](docs/deploying.md).
+
 ## What's in the app
 | Tab | What it does |
 |---|---|
@@ -19,22 +40,9 @@ A garden planner built around your own seed inventory. It knows where you are, p
 | **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, AI provider/API key, and login (see below). |
 
 ## Setting it up
-You need [Node.js](https://nodejs.org) 22.13 or later and git. No accounts or API keys are needed for the planner, weather or garden map.
+No accounts or API keys are needed for the planner, weather or garden map.
 
-**1. Install and start it**
-```bash
-git clone https://github.com/rickgregory/seedplan-public.git
-cd seedplan-public
-npm install
-```
-Then run these in two terminals and leave both open:
-```bash
-npm run dev:server   # API on http://127.0.0.1:8787
-```
-```bash
-npm run dev:web      # the app, on http://localhost:5173
-```
-Open <http://localhost:5173>. The first load downloads 10 years of weather history, which takes a few seconds.
+**1. Install and start it** as in the [quick start](#quick-start), and open <http://localhost:5173>. Leave the terminal open while you use it; Ctrl-C stops Seedplan. The first load downloads 10 years of weather history, which takes a few seconds.
 
 **2. Set your location.** Go to **Settings → Location**, search for your town or ZIP code, pick it and press Save. It starts as Seattle, and every date depends on it. A search gives the middle of the town, so enter your yard's own coordinates if you know them. Planting dates assume northern-hemisphere seasons.
 
@@ -59,7 +67,7 @@ That's all the planner needs. Everything below is optional, and off until you se
 
 **Your data** is in one file, `apps/server/data/seedplan.db`, which git ignores. Back it up; to start again, stop the server and move it away, along with any `seedplan.db-wal` and `seedplan.db-shm` beside it.
 
-**Other commands:** `npm run dev:monitor` (gateway monitor on <http://localhost:5174>), `npm test`, `npm run typecheck`.
+**Other commands:** `npm run dev:server` and `npm run dev:web` (the two halves of `npm start`, in separate terminals; the server restarts when its code changes), `npm run dev:monitor` (gateway monitor on <http://localhost:5174>), `npm test`, `npm run typecheck`.
 
 ## Garden map
 - **Canvases:** make as many as you like (for example Front yard, Backyard), each with its own width and depth. Lengths can be typed as `40`, `12.5` (feet), `12' 6"` or `6"`.
@@ -360,7 +368,7 @@ sudo ufw allow from 192.168.0.0/24 to any port 5353 proto udp
 To run Seedplan on a home server behind nginx, at home or on the internet, see [docs/deploying.md](docs/deploying.md).
 
 ## Login
-There is one account: yours. `npm run dev:server` needs no login, because it only answers on your own computer. Started any other way, such as the service in [docs/deploying.md](docs/deploying.md), Seedplan always asks for one.
+There is one account: yours. `npm start` and `npm run dev:server` need no login, because they only answer on your own computer. Started any other way, such as the service in [docs/deploying.md](docs/deploying.md), Seedplan always asks for one.
 - **Password:** set it with `npm run password` on the computer Seedplan runs on, at least 12 characters. Run it again if you lose it.
 - **Passkeys:** under **Settings → Login** you can add your fingerprint, face or device PIN. They need HTTPS and a host name.
 - **Staying signed in:** 30 days after you last used it. Settings → Login lists the browsers signed in and can sign them out.

@@ -8,6 +8,7 @@
     "apps/*"
   ],
   "scripts": {
+    "start": "node scripts/start.mjs",
     "test": "vitest run",
     "dev:server": "npm run dev -w @seedplan/server",
     "dev:web": "npm run dev -w @seedplan/web",

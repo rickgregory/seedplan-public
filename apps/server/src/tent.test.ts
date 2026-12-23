@@ -190,7 +190,7 @@ describe("alert rules", () => {
     expect(hoursAfterFailure).toBeGreaterThan(5.5);                          // ≈ 6 h later, when 24 h of light drops under 10 h
     expect(hoursAfterFailure).toBeLessThan(6.5);
     expect(light[0].e.message).toMatch(/Only 9\.\d hours of light in the last 24 hours/);   // rounded down, so "10.0 (minimum 10)" never appears
-  });
+  }, 30_000);                                                                // 68 simulated hours, minute by minute: slow on a busy machine
   it("doesn't judge light until a full day of data exists", () => {
     const db = db0(), cfg = cfgOf(db);
     const ev = run(db, cfg, T0, 20 * 60, () => ({ ...ok, lightOn: false }));

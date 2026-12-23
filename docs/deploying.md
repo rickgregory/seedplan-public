@@ -7,6 +7,17 @@ A deployed Seedplan always asks for a login. On a home network it can run over p
 ## First-time setup
 Needs git, nginx and Node 22.13 or later on the server.
 
+**With the install script:** it does the steps below, tells you what it will change, and asks before it starts. Run it as your own user, not with sudo:
+```bash
+sudo mkdir -p /srv/seedplan && sudo chown "$USER" /srv/seedplan
+git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
+cd /srv/seedplan
+./install.sh --server
+```
+It adds Seedplan to nginx's default site on Debian and Ubuntu. With any other nginx setup it gives you the one line to add yourself. Service and nginx files that already exist are left as they are.
+
+**By hand:**
+
 1. **Get the code and build it:**
 ```bash
 sudo mkdir -p /srv/seedplan && sudo chown "$USER" /srv/seedplan
