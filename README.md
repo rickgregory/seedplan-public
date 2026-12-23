@@ -6,6 +6,27 @@ A garden planner built around your own seed inventory. It knows where you are, p
 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you
 **when to start seeds indoors, when to transplant, and when to direct sow**.
 
+## Quick start
+You need [Node.js](https://nodejs.org) 22.13 or later and git.
+
+**On your own computer** (Mac or Linux; on Windows, run `npm install` instead of `./install.sh`):
+```bash
+git clone https://github.com/rickgregory/seedplan-public.git
+cd seedplan-public
+./install.sh
+npm start
+```
+Then open <http://localhost:5173> and [set your location](#setting-it-up).
+
+**On a Linux home server**, to use it from your phone and other computers, you also need nginx and systemd:
+```bash
+sudo mkdir -p /srv/seedplan && sudo chown "$USER" /srv/seedplan
+git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
+cd /srv/seedplan
+./install.sh --server
+```
+It lists what it will change and asks before it starts. More in [docs/deploying.md](docs/deploying.md).
+
 ## What's in the app
 | Tab | What it does |
 |---|---|
@@ -19,16 +40,9 @@ A garden planner built around your own seed inventory. It knows where you are, p
 | **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, AI provider/API key, and login (see below). |
 
 ## Setting it up
-You need [Node.js](https://nodejs.org) 22.13 or later and git. No accounts or API keys are needed for the planner, weather or garden map.
+No accounts or API keys are needed for the planner, weather or garden map.
 
-**1. Install and start it**
-```bash
-git clone https://github.com/rickgregory/seedplan-public.git
-cd seedplan-public
-./install.sh
-npm start
-```
-Open <http://localhost:5173>, and leave the terminal open while you use it; Ctrl-C stops Seedplan. On Windows, run `npm install` instead of `./install.sh`. The first load downloads 10 years of weather history, which takes a few seconds.
+**1. Install and start it** as in the [quick start](#quick-start), and open <http://localhost:5173>. Leave the terminal open while you use it; Ctrl-C stops Seedplan. The first load downloads 10 years of weather history, which takes a few seconds.
 
 **2. Set your location.** Go to **Settings → Location**, search for your town or ZIP code, pick it and press Save. It starts as Seattle, and every date depends on it. A search gives the middle of the town, so enter your yard's own coordinates if you know them. Planting dates assume northern-hemisphere seasons.
 
