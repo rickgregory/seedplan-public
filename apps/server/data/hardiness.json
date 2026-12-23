@@ -1,0 +1,14 @@
+{
+  "source": "https://extension.oregonstate.edu/sites/default/files/documents/pnw548-supplement.pdf",
+  "crops": [
+    {"id": "kale", "hardyToF": 10, "hardyNote": "Source gives 0°F; kept at the safer 10°F."},
+    {"id": "spinach", "hardyToF": 0},
+    {"id": "shallot", "hardyToF": 10, "hardyNote": "Source gives 5–10°F for fall-planted bulbs."},
+    {"id": "broccoli", "hardyToF": 20, "hardyNote": "Source gives 15–20°F for overwintering sprouting broccoli."},
+    {"id": "beet", "hardyToF": 20, "hardyNote": "Source gives 15–20°F."},
+    {"id": "celeriac", "hardyToF": 20},
+    {"id": "radish", "hardyToF": 20, "hardyNote": "Source gives 15–20°F."},
+    {"id": "turnip", "hardyToF": 20, "hardyNote": "Source gives 10–20°F."},
+    {"id": "cabbage-fall", "hardyToF": 25, "hardyNote": "Source gives 20–25°F for winter cabbage."}
+  ]
+}

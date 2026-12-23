@@ -1,0 +1,834 @@
+{
+  "crops": [
+    {
+      "id": "tomato",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/tomatoes-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "Water deeply and infrequently, 1 to 2 in/week; uneven watering causes blossom-end rot. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "pepper",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/peppers-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "Water deeply and infrequently, 1 to 2 in/week; uneven watering causes flower drop and blossom-end rot. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "carrot",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/carrots-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/irrigating-vegetable-crops"
+        ],
+        "notes": "1 to 2 in/week, even through the season; keep the seedbed moist for the 2 to 3 weeks of germination. Deep rhythm is judged from an 18 in root zone. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "parsnip",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/parsnips-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+        ],
+        "notes": "1 to 2 in/week depending on weather; keep the seedbed moist. Deep rhythm is judged from a 24 in root zone. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "beet",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/beets-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+        ],
+        "notes": "1 to 2 in/week; swings in moisture crack roots. Deep rhythm is judged from an 18 in root zone. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "turnip",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/rutabagas-and-turnips-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+        ],
+        "notes": "1 to 2 in/week depending on weather. Deep rhythm is judged from an 18 in root zone. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "kohlrabi",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/kohlrabi-in-the-garden.php"
+        ],
+        "notes": "Water often because roots are shallow, 1 to 2 in/week. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "garlic",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "frequent",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "none",
+          "rhythm": "deep"
+        },
+        "dryOffDays": 14,
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/garlic-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "1 to 1.5 in/week with shallow roots, little or none from fall to early spring. Stop when the leaves start to yellow; the 2-week dry-off is a judgement call. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "lettuce",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/lettuce-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+        ],
+        "notes": "1 to 2 in/week throughout; shallow-rooted. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "swiss-chard",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/swiss-chard-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+        ],
+        "notes": "1 to 2 in/week, regularly. Frequent rhythm is judged from a 12 in root zone. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "pea",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent",
+          "inchesPerWeek": 0.75
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 0.75
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 0.75
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/peas-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+          "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+        ],
+        "notes": "0.5 to 1 in/week, most critical after flowering. Let the soil partly dry between waterings. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "bean-pole",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/beans-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "Beans: 1 to 1.5 in/week, most critical in flowering and pod filling. Nothing specific to pole beans; deep rhythm is judged. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "bean-dry",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/beans-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "Beans: 1 to 1.5 in/week; reduce as seeds mature. Deep rhythm and the finishing amount are judged. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "brussels-sprouts",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/brussel-sprouts-in-the-garden.php"
+        ],
+        "notes": "Deeply and infrequently, 1 to 2 in/week, keeping moisture even. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "fennel",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/fennel-in-the-garden.php"
+        ],
+        "notes": "Florence fennel: 1 to 2 in/week without letting the soil dry out, or it bolts. Frequent rhythm is judged from that. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "chicory",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/chicory-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "1 to 2 in/week, uniformly moist. Frequent rhythm is judged from that. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "radicchio",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "estimate",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/chicory-in-the-garden.php"
+        ],
+        "notes": "Treated as chicory: 1 to 2 in/week, uniformly moist. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "chives",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "frequent",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "frequent",
+          "inchesPerWeek": 1.25
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/chives-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "1 to 1.5 in/week; survives dry spells but grows less. Rhythm is judged. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "basil",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/basil-in-the-garden.php"
+        ],
+        "notes": "About 1.5 in/week; heat and water stress make it flower. Frequent rhythm is judged. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "strawberry",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/strawberries-in-the-garden.php"
+        ],
+        "notes": "Uses up to 2 in/week in hot dry weather; water thoroughly every 3 to 5 days and let the soil dry somewhat. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "calendula",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/calendula-in-the-garden.php",
+          "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+        ],
+        "notes": "1 to 1.5 in/week in mid-summer; avoid overwatering. Deep rhythm is judged. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "cosmos",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/cosmos-in-the-garden.php"
+        ],
+        "notes": "Keep moist after seeding; once up, water deeply once a week. Needs little once established. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "zinnia",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "researched",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/annuals-for-utah-gardens.php"
+        ],
+        "notes": "Listed as a drought-tolerant annual; amount and rhythm are judged from that. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "celeriac",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; treated as a shallow crop that needs steady moisture. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "choi-sum",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "high",
+          "rhythm": "frequent"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; treated as a shallow, fast leafy brassica. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "collards",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "source": "estimate",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/kale-in-the-garden.php"
+        ],
+        "notes": "No figure found; follows kale. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "leaf-broccoli",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; follows broccoli. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "bean-yardlong",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep",
+          "inchesPerWeek": 1.25
+        },
+        "source": "estimate",
+        "refs": [
+          "https://extension.usu.edu/yardandgarden/research/beans-in-the-garden.php"
+        ],
+        "notes": "Nothing specific found; follows other beans. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "ground-cherry",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as a less thirsty relative of tomato. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "tulsi",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "finishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as a little less thirsty than sweet basil. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "summer-savory",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as a dry-tolerant herb. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "stridolo",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as a dry-tolerant wild green. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "nasturtium",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as drought-tolerant once established. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "california-poppy",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as drought-tolerant once established. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "clarkia",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as drought-tolerant once established. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "bachelors-button",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as drought-tolerant once established. Establishing need is a judgement call."
+      }
+    },
+    {
+      "id": "safflower",
+      "water": {
+        "establishing": {
+          "amount": "moderate",
+          "rhythm": "frequent"
+        },
+        "growing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "finishing": {
+          "amount": "low",
+          "rhythm": "deep"
+        },
+        "source": "estimate",
+        "refs": [],
+        "notes": "No figure found; judged as drought-tolerant once established. Establishing need is a judgement call."
+      }
+    }
+  ]
+}

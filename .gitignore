@@ -1,0 +1,10 @@
+*.db
+*.db-*
+*.tsbuildinfo
+.DS_Store
+.env
+apps/server/data/homekit/
+dist
+node_modules
+.env.*
+.impeccable

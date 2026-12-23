@@ -1,0 +1,330 @@
+[
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.groworganic.com/products/pvfs-bean-bush-royalty-purple-pod"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 50,
+        "max": 60,
+        "from": "sow"
+      },
+      "germSoilTemp": {
+        "min": 65
+      }
+    },
+    "notes": "Purple stringless pods turn green when cooked; 18-24in plants. Bred at UNH, 1957. Tolerates cooler soil better than most beans but still wait for 65F.",
+    "id": "royalty-purple-pod",
+    "cropId": "bean-bush",
+    "name": "Royalty Purple Pod"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://territorialseed.com/products/broccoli-aspabroc",
+      "https://www.botanicalinterests.com/products/aspabroc-broccolini-seeds",
+      "https://www.ufseeds.com/product/aspabroc-baby-f1-broccoli-seeds/BRAB.html"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 50,
+        "max": 60,
+        "from": "transplant"
+      },
+      "notes": "Broccolini type (F1): small heads then many side shoots; steady harvest. Add ~25-35 days if direct seeded.",
+      "harvestDays": {
+        "min": 28,
+        "max": 56
+      },
+      "harvestSource": "researched"
+    },
+    "notes": "Broccolini type: central head at ~50 days, then side shoots for about 4 weeks or more (1–2 months in total).",
+    "id": "aspabroc",
+    "cropId": "broccoli",
+    "name": "Aspabroc"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.adaptiveseeds.com/product/vegetables/broccoli-cauliflower/broccoli-red-arrow-purple-sprouting-organic/",
+      "https://www.rocketgardens.co.uk/harvesting-purple-sprouting-broccoli/"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "seasons": [
+        "summer"
+      ],
+      "frostTolerance": "very-hardy",
+      "daysToMaturity": {
+        "min": 180,
+        "max": 240,
+        "from": "transplant"
+      },
+      "weeksIndoors": {
+        "min": 4,
+        "max": 6
+      },
+      "notes": "Overwintering type: sow indoors/nursery bed ~May-July, transplant ~3-4 weeks after sprouting, harvest purple shoots Feb-Apr. Needs a mild winter (survives to ~15F). Plants are large; space 24in.",
+      "harvestDays": {
+        "min": 28,
+        "max": 56
+      },
+      "harvestSource": "researched"
+    },
+    "notes": "Seed packet expired Jan 2024 - test germination. Harvest: shoots from about March, typically 4–8 weeks; pick every few days to prolong. Once florets open the harvest is over.",
+    "id": "purple-sprouting",
+    "cropId": "broccoli",
+    "name": "Purple Sprouting"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.rareseeds.com/cabbage-kalibos"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 74,
+        "max": 85,
+        "from": "transplant"
+      }
+    },
+    "notes": "Red/purple pointed heads (2-3 lb), sweet; sheds winter weather and stores well.",
+    "id": "kalibos",
+    "cropId": "cabbage-fall",
+    "name": "Kalibos"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.reimerseeds.com/sweeter-yet-cucumber-seeds"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 45,
+        "max": 50,
+        "from": "sow"
+      }
+    },
+    "notes": "Burpless, bitter-free, 10-12in fruit; compact semi-bush vines.",
+    "id": "sweeter-yet",
+    "cropId": "cucumber",
+    "name": "Sweeter Yet"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://trueleafmarket.com/products/cucumber-seeds-tsuyataro-hybrid"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 55,
+        "max": 75,
+        "from": "sow"
+      }
+    },
+    "notes": "Japanese burpless hybrid, glossy smooth fruit; good in field, greenhouse or garden.",
+    "id": "tsuyataro",
+    "cropId": "cucumber",
+    "name": "Tsuyataro"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.ufseeds.com/product/little-finger-eggplant-seeds/EGLF.html"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 60,
+        "max": 70,
+        "from": "transplant"
+      }
+    },
+    "notes": "Slender finger-sized fruits in clusters; early and very productive.",
+    "id": "little-fingers",
+    "cropId": "eggplant",
+    "name": "Little Fingers"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://hudsonvalleyseed.com/products/rosa-bianca-eggplant"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 73,
+        "max": 80,
+        "from": "transplant"
+      }
+    },
+    "notes": "Italian heirloom, 6-8 oz purple-white fruit, sweet mild flesh.",
+    "id": "rosa-bianca",
+    "cropId": "eggplant",
+    "name": "Rosa Bianca"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://sakatavegetables.com/vegetable/shikou/"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 70,
+        "max": 80,
+        "from": "transplant"
+      }
+    },
+    "notes": "Japanese long type, thin skin, few seeds, semi-spineless; no peeling/salting needed.",
+    "id": "shikou",
+    "cropId": "eggplant",
+    "name": "Shikou"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.reimerseeds.com/kale-russia"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 50,
+        "max": 60,
+        "from": "sow"
+      }
+    },
+    "notes": "Flat frilly blue-green leaves with purple stems; tender, very cold hardy. Baby leaf ~25 days.",
+    "id": "red-russian",
+    "cropId": "kale",
+    "name": "Red Russian"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://us.stokeseeds.com/online-catalog/kale/op-kale.html"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 50,
+        "max": 60,
+        "from": "sow"
+      }
+    },
+    "notes": "Frilly blue-green, compact, extremely cold hardy. Baby leaf ~35 days.",
+    "id": "improved-dwarf-siberian",
+    "cropId": "kale",
+    "name": "Improved Dwarf Siberian"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.johnnyseeds.com/vegetables/spinach/savoyed-leaf-spinach/bloomsdale-spinach-seed-3645.html"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 45,
+        "max": 50,
+        "from": "sow"
+      }
+    },
+    "notes": "Heirloom savoyed leaf, cold hardy, slow to bolt for an open-pollinated type. Seed packet expired Jan 2023 - germination likely reduced.",
+    "id": "bloomsdale-savoy",
+    "cropId": "spinach",
+    "name": "Bloomsdale Savoy"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 50,
+        "max": 55,
+        "from": "sow"
+      }
+    },
+    "notes": "Yellow zucchini; picks best at 6-8in. Days to maturity typical for the type - verify on packet.",
+    "id": "golden-zucchini",
+    "cropId": "summer-squash",
+    "name": "Golden Zucchini"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 21,
+        "max": 28,
+        "from": "sow"
+      }
+    },
+    "notes": "French Breakfast type: elongated red root with white tip. Days typical for the type - verify on packet.",
+    "id": "davignon",
+    "cropId": "radish",
+    "name": "D'Avignon"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://botanicalinterests.com/product/Zebrune-Shallot-Onion-Seeds"
+    ],
+    "matchPlants": [],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 100,
+        "max": 120,
+        "from": "transplant"
+      }
+    },
+    "notes": "Banana/echalion-type grey-skinned shallot grown from seed. Packet expired Jan 2025; onion-family seed viability is ~1 year - expect poor germination.",
+    "id": "zebrune",
+    "cropId": "shallot",
+    "name": "Zebrune"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://territorialseed.com/products/green-perilla"
+    ],
+    "matchPlants": [
+      "Mint"
+    ],
+    "overrides": {
+      "daysToMaturity": {
+        "min": 65,
+        "max": 70,
+        "from": "sow"
+      }
+    },
+    "notes": "Territorial lists under Mint; botanically perilla/shiso (mint family).",
+    "id": "green-perilla",
+    "cropId": "perilla",
+    "name": "Green Perilla"
+  }
+]

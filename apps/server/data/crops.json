@@ -1,0 +1,1167 @@
+[
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://harvesttotable.com/how-to-grow-beans-in-succession-for-maximum-yield/"
+    ],
+    "aliases": [
+      "Beans (Bush Snap)"
+    ],
+    "fallDaysAdjust": 0,
+    "id": "bean-bush",
+    "name": "Bush bean (snap)",
+    "latin": "Phaseolus vulgaris",
+    "seasons": [
+      "summer"
+    ],
+    "frostTolerance": "tender",
+    "directSow": true,
+    "transplant": false,
+    "daysToMaturity": {
+      "min": 50,
+      "max": 60,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 60,
+      "opt": 77,
+      "max": 95
+    },
+    "growTemp": {
+      "min": 60,
+      "opt": 75,
+      "max": 90
+    },
+    "fertility": {
+      "level": "light",
+      "notes": "Legume that fixes its own nitrogen; avoid heavy N (leafy, few pods). Moderate phosphorus/potassium."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 6
+    },
+    "spacingIn": 4,
+    "depthIn": 1,
+    "successionDays": 14,
+    "viabilityYears": 3,
+    "notes": "Sow only after frost danger has passed and soil is warm; cold wet soil rots seed. Succession-sow every 2 weeks for steady harvest. Harvest: one planting of bush beans typically bears for about 10–14 days; succession-sow every 2–3 weeks to keep picking.",
+    "harvestDays": {
+      "min": 10,
+      "max": 14
+    },
+    "harvestSource": "researched",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "deep",
+        "inchesPerWeek": 1.25
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "deep",
+        "inchesPerWeek": 1.25
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+        "https://extension.usu.edu/yardandgarden/research/beans-in-the-garden.php",
+        "https://extensionpubs.unl.edu/publication/g2189/na/html/view"
+      ],
+      "notes": "1 to 1.5 in/week, most critical in flowering and pod filling. Deep rhythm is judged from an 18 in root zone. Establishing need is a judgement call."
+    },
+    "plantBy": "07-15"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://harvesttotable.com/how-to-get-a-second-and-third-broccoli-harvest-from-one-plant/"
+    ],
+    "aliases": [
+      "Broccoli"
+    ],
+    "fallDaysAdjust": 7,
+    "id": "broccoli",
+    "name": "Broccoli",
+    "latin": "Brassica oleracea (Italica)",
+    "seasons": [
+      "spring",
+      "fall"
+    ],
+    "frostTolerance": "half-hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 4,
+      "max": 6
+    },
+    "daysToMaturity": {
+      "min": 55,
+      "max": 70,
+      "from": "transplant"
+    },
+    "germSoilTemp": {
+      "min": 45,
+      "opt": 77,
+      "max": 85
+    },
+    "growTemp": {
+      "min": 45,
+      "opt": 65,
+      "max": 75
+    },
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy nitrogen feeder; rich compost, side-dress at 3-4 weeks. Boron/calcium for hollow stem."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 6
+    },
+    "spacingIn": 18,
+    "depthIn": 0.25,
+    "viabilityYears": 3,
+    "notes": "Cool-season. Buttons/bolts in heat; time spring crops to mature before 80F and fall crops before hard freeze. Add 25-35 days if direct seeded. Harvest: main head, then side shoots for roughly 4–6 weeks (cutting the main head early encourages more shoots).",
+    "harvestDays": {
+      "min": 28,
+      "max": 42
+    },
+    "harvestSource": "researched",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "deep",
+        "inchesPerWeek": 1.25
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "deep",
+        "inchesPerWeek": 1.25
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+        "https://extensionpubs.unl.edu/publication/g2189/na/html/view",
+        "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/irrigating-vegetable-crops"
+      ],
+      "notes": "Utah State gives 0.5 to 1.5 in/week in its table and 1 to 2 in its text. Sensitive to drought at all stages. Deep rhythm is judged from an 18 in root zone. Establishing need is a judgement call."
+    }
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [],
+    "aliases": [
+      "Cabbage (Fall)",
+      "Cabbage"
+    ],
+    "fallDaysAdjust": 10,
+    "id": "cabbage-fall",
+    "name": "Cabbage (fall)",
+    "latin": "Brassica oleracea (Capitata)",
+    "seasons": [
+      "fall"
+    ],
+    "frostTolerance": "hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 4,
+      "max": 6
+    },
+    "daysToMaturity": {
+      "min": 70,
+      "max": 90,
+      "from": "transplant"
+    },
+    "germSoilTemp": {
+      "min": 45,
+      "opt": 77,
+      "max": 95
+    },
+    "growTemp": {
+      "min": 40,
+      "opt": 60,
+      "max": 75
+    },
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy nitrogen feeder; rich, well-limed soil (pH 6.5-7). Consistent moisture prevents splitting."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 6
+    },
+    "spacingIn": 18,
+    "depthIn": 0.25,
+    "viabilityYears": 4,
+    "notes": "For fall/winter heads start seeds in early-mid summer and transplant 6-8 weeks later. Mature heads tolerate hard frost into the low 20s F. Harvest: no sourced figure; heads hold in cool fall weather but split if left too long, so cut as they firm up (~2–4 weeks).",
+    "harvestDays": {
+      "min": 14,
+      "max": 28
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "high",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "high",
+        "rhythm": "frequent"
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+        "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/irrigating-vegetable-crops"
+      ],
+      "notes": "1 to 2 in/week. Shallow-rooted, so water often; uneven moisture splits heads. Establishing need is a judgement call."
+    }
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [],
+    "aliases": [
+      "Chinese Cabbage"
+    ],
+    "fallDaysAdjust": 7,
+    "id": "chinese-cabbage",
+    "name": "Chinese cabbage (napa)",
+    "latin": "Brassica rapa (Pekinensis)",
+    "seasons": [
+      "fall"
+    ],
+    "frostTolerance": "half-hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 3,
+      "max": 4
+    },
+    "daysToMaturity": {
+      "min": 55,
+      "max": 85,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 45,
+      "opt": 75,
+      "max": 85
+    },
+    "growTemp": {
+      "min": 45,
+      "opt": 65,
+      "max": 75
+    },
+    "successionDays": 14,
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy feeder; fast growth needs steady nitrogen and even moisture."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 6,
+      "notes": "Sensitive to long days: bolts when sown in spring; best sown mid-summer to early fall."
+    },
+    "spacingIn": 12,
+    "depthIn": 0.25,
+    "viabilityYears": 4,
+    "notes": "Variety not recorded in inventory. Prefers direct seeding (dislikes root disturbance); heads damaged below ~25F. Check packet for exact days. Harvest: no sourced figure; heads bolt or split quickly once mature, so plan on a short window (~1–2 weeks).",
+    "harvestDays": {
+      "min": 7,
+      "max": 14
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "high",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "high",
+        "rhythm": "frequent"
+      },
+      "source": "estimate",
+      "refs": [],
+      "notes": "No watering figure found for napa cabbage; follows heading cabbage. Establishing need is a judgement call."
+    }
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.wifss.ucdavis.edu/wp-content/uploads/2016/10/Cucumbers_PDF.pdf"
+    ],
+    "aliases": [
+      "Cucumber"
+    ],
+    "fallDaysAdjust": 0,
+    "id": "cucumber",
+    "name": "Cucumber",
+    "latin": "Cucumis sativus",
+    "seasons": [
+      "summer"
+    ],
+    "frostTolerance": "tender",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 3,
+      "max": 4
+    },
+    "daysToMaturity": {
+      "min": 50,
+      "max": 70,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 65,
+      "opt": 85,
+      "max": 95
+    },
+    "growTemp": {
+      "min": 65,
+      "opt": 80,
+      "max": 95
+    },
+    "successionDays": 21,
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy feeder; compost plus balanced fertilizer, then potassium at fruit set. Needs consistent water."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 8
+    },
+    "spacingIn": 12,
+    "depthIn": 1,
+    "viabilityYears": 5,
+    "notes": "Very frost-tender; growth stalls below 60F nights. Transplant or sow only after soil >=65F. Trellis to save space. Harvest: sources range from 4–6 weeks to 12 weeks for a well-managed planting; ends with frost or disease. Using 4–8 weeks.",
+    "harvestDays": {
+      "min": 28,
+      "max": 56
+    },
+    "harvestSource": "researched",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "high",
+        "rhythm": "deep"
+      },
+      "finishing": {
+        "amount": "high",
+        "rhythm": "deep"
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+        "https://extensionpubs.unl.edu/publication/g2189/na/html/view",
+        "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/irrigating-vegetable-crops"
+      ],
+      "notes": "1 to 2 in/week, most critical at flowering and fruiting; stress makes fruit bitter. Deep rhythm is judged from an 18 in root zone. Establishing need is a judgement call."
+    },
+    "plantBy": "07-15"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://docs.lib.purdue.edu/mwvtr/281"
+    ],
+    "aliases": [
+      "Eggplant"
+    ],
+    "fallDaysAdjust": 0,
+    "id": "eggplant",
+    "name": "Eggplant",
+    "latin": "Solanum melongena",
+    "seasons": [
+      "summer"
+    ],
+    "frostTolerance": "tender",
+    "directSow": false,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 6,
+      "max": 9
+    },
+    "daysToMaturity": {
+      "min": 65,
+      "max": 85,
+      "from": "transplant"
+    },
+    "germSoilTemp": {
+      "min": 70,
+      "opt": 85,
+      "max": 95
+    },
+    "growTemp": {
+      "min": 65,
+      "opt": 80,
+      "max": 90
+    },
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy feeder; rich compost, regular balanced feeding. Avoid excess N once flowering."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 8
+    },
+    "spacingIn": 24,
+    "depthIn": 0.25,
+    "viabilityYears": 4,
+    "notes": "Most heat-loving crop here. Needs warm germination (bottom heat) and nights above ~55-60F; stunted by cold. Transplant 2+ weeks after last frost; black plastic/row cover helps in cool climates. Harvest: a Purdue trial picked Asian-type eggplants weekly from weeks 8–18 after transplanting (~10 weeks); plants keep bearing until frost if warm.",
+    "harvestDays": {
+      "min": 42,
+      "max": 70
+    },
+    "harvestSource": "researched",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "high",
+        "rhythm": "deep"
+      },
+      "finishing": {
+        "amount": "high",
+        "rhythm": "deep"
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/eggplant-in-the-garden.php",
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+      ],
+      "notes": "Water deeply and infrequently, 1 to 2 in/week; keep it even in hot weather. Establishing need is a judgement call."
+    },
+    "plantBy": "06-30"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.ruralsprout.com/cut-and-come-again-kale/",
+      "https://extension.oregonstate.edu/imported-publication/kale"
+    ],
+    "aliases": [
+      "Kale"
+    ],
+    "fallDaysAdjust": 7,
+    "id": "kale",
+    "name": "Kale",
+    "latin": "Brassica oleracea (Acephala)",
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "frostTolerance": "very-hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 4,
+      "max": 6
+    },
+    "daysToMaturity": {
+      "min": 50,
+      "max": 60,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 40,
+      "opt": 75,
+      "max": 95
+    },
+    "growTemp": {
+      "min": 35,
+      "opt": 65,
+      "max": 80
+    },
+    "successionDays": 21,
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy nitrogen feeder; compost plus nitrogen side-dress. Flavor sweetens after frost."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 6,
+      "notes": "Tolerates part sun."
+    },
+    "spacingIn": 12,
+    "depthIn": 0.5,
+    "viabilityYears": 4,
+    "notes": "Baby leaves in 25-35 days. Survives to ~10F; fall sowings can overwinter for spring harvest. Harvest: cut-and-come-again; a few weeks if the center bud is kept, and months through winter in mild climates. No single sourced figure.",
+    "harvestDays": {
+      "min": 42,
+      "max": 150
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "deep",
+        "inchesPerWeek": 1.25
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "deep",
+        "inchesPerWeek": 1.25
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/kale-in-the-garden.php",
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php"
+      ],
+      "notes": "Water deeply and infrequently, keeping moisture even. Utah State gives 1 to 2 in/week on its kale page and 0.5 to 1.5 in its table. Establishing need is a judgement call."
+    },
+    "summerTolerant": true
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://harvesttotable.com/how-to-grow-and-care-for-claytonia-miners-lettuce/"
+    ],
+    "aliases": [
+      "Lettuce (Miners)",
+      "Miner's Lettuce"
+    ],
+    "fallDaysAdjust": 10,
+    "id": "miners-lettuce",
+    "name": "Miner's lettuce (claytonia)",
+    "latin": "Claytonia perfoliata",
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "frostTolerance": "very-hardy",
+    "directSow": true,
+    "transplant": false,
+    "daysToMaturity": {
+      "min": 40,
+      "max": 55,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 40,
+      "opt": 55,
+      "max": 65
+    },
+    "growTemp": {
+      "min": 35,
+      "opt": 55,
+      "max": 70
+    },
+    "successionDays": 21,
+    "fertility": {
+      "level": "light",
+      "notes": "Low demand; grows in modest soil. Light compost only."
+    },
+    "light": {
+      "need": "shade-tolerant",
+      "notes": "Thrives in cool shade; bolts and fails in summer heat."
+    },
+    "spacingIn": 2,
+    "depthIn": 0.1,
+    "viabilityYears": 3,
+    "notes": "Very cold hardy; best winter green in maritime Northwest. Germination drops sharply above ~70F soil - sow late summer through fall (last sowing 4-6 weeks before frost for overwintering) and early spring. Surface-sow/barely cover. Harvest: picked all winter into early spring until it flowers in warm weather; regrows several times after cutting.",
+    "harvestDays": {
+      "min": 56,
+      "max": 150
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "source": "estimate",
+      "refs": [],
+      "notes": "No watering figure found; treated as a shallow cool-season green that likes moist soil. Establishing need is a judgement call."
+    },
+    "plantByFall": "09-30"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [],
+    "aliases": [],
+    "fallDaysAdjust": 0,
+    "id": "perilla",
+    "name": "Perilla / shiso",
+    "latin": "Perilla frutescens",
+    "seasons": [
+      "summer"
+    ],
+    "frostTolerance": "tender",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 4,
+      "max": 6
+    },
+    "daysToMaturity": {
+      "min": 65,
+      "max": 85,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 65,
+      "opt": 70,
+      "max": 75
+    },
+    "growTemp": {
+      "min": 60,
+      "opt": 77,
+      "max": 90
+    },
+    "fertility": {
+      "level": "moderate",
+      "notes": "Medium-rich, well-drained sandy loam; steady moisture. Too much N dilutes flavor."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 6,
+      "notes": "Seed needs LIGHT to germinate - press in, do not cover."
+    },
+    "spacingIn": 12,
+    "depthIn": 0,
+    "viabilityYears": 2,
+    "notes": "Mint-family herb (inventory lists Plant as 'Mint'). Slow, erratic germination (7-21 days); soak 24h or cold-stratify. Leaves harvestable ~5-6 weeks from sowing. Self-seeds aggressively. Harvest: leaves can be picked from about 5–6 weeks after sowing until frost or flowering; no sourced duration.",
+    "harvestDays": {
+      "min": 56,
+      "max": 112
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "source": "estimate",
+      "refs": [
+        "https://www.westcoastseeds.com/blogs/how-to-grow/how-to-grow-shiso"
+      ],
+      "notes": "Water regularly, more in hot weather. No weekly figure found. Establishing need is a judgement call."
+    },
+    "plantBy": "07-15"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.rhs.org.uk/advice/grow-your-own/vegetables/mizuna-mibuna",
+      "https://wpcdn.web.wsu.edu/wp-extension/uploads/sites/2060/2021/06/Vegetable-Gardening-in-Washington-State.pdf"
+    ],
+    "aliases": [
+      "Mizuna"
+    ],
+    "fallDaysAdjust": 5,
+    "id": "mizuna",
+    "name": "Mizuna",
+    "latin": "Brassica rapa (Japonica)",
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "frostTolerance": "hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 3,
+      "max": 4
+    },
+    "daysToMaturity": {
+      "min": 40,
+      "max": 50,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 40,
+      "opt": 75,
+      "max": 85
+    },
+    "growTemp": {
+      "min": 40,
+      "opt": 65,
+      "max": 75
+    },
+    "successionDays": 14,
+    "fertility": {
+      "level": "moderate",
+      "notes": "Moderate; fast leafy growth benefits from compost and even moisture."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 5,
+      "notes": "Tolerates part shade."
+    },
+    "spacingIn": 6,
+    "depthIn": 0.25,
+    "viabilityYears": 4,
+    "notes": "Baby leaf in 20-25 days, cut-and-come-again. Bolts in summer heat/long days; sow late summer through fall and early spring. Flea beetles are the main pest in spring. Harvest: cut-and-come-again over \"several months\" (RHS), re-cutting every 5–14 days until it flowers.",
+    "harvestDays": {
+      "min": 28,
+      "max": 84
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "source": "estimate",
+      "refs": [
+        "https://www.rhs.org.uk/vegetables/mizuna-mibuna/grow-your-own"
+      ],
+      "notes": "Grows best in moist soil; dry heat makes it bolt. No weekly figure found. Establishing need is a judgement call."
+    },
+    "plantBy": "04-30"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://harvesttotable.com/why-are-my-radishes-bitter-or-woody-causes-and-solutions/",
+      "https://extension.illinois.edu/gardening-site/radish"
+    ],
+    "aliases": [
+      "Radish"
+    ],
+    "fallDaysAdjust": 5,
+    "id": "radish",
+    "name": "Radish",
+    "latin": "Raphanus sativus",
+    "seasons": [
+      "spring",
+      "fall"
+    ],
+    "frostTolerance": "half-hardy",
+    "directSow": true,
+    "transplant": false,
+    "daysToMaturity": {
+      "min": 21,
+      "max": 35,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 45,
+      "opt": 75,
+      "max": 90
+    },
+    "growTemp": {
+      "min": 40,
+      "opt": 60,
+      "max": 70
+    },
+    "successionDays": 10,
+    "fertility": {
+      "level": "light",
+      "notes": "Light feeder; too much N gives tops without roots. Loose soil, even moisture."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 5,
+      "notes": "Tolerates part shade."
+    },
+    "spacingIn": 1.5,
+    "depthIn": 0.5,
+    "viabilityYears": 5,
+    "notes": "Fast cool-season crop; turns woody/pungent and bolts in heat. Sow every 10 days in spring and fall. Harvest: very short — roots stay in prime condition for only a few days to a week before turning woody and hot (faster in heat). Succession-sow.",
+    "harvestDays": {
+      "min": 3,
+      "max": 7
+    },
+    "harvestSource": "researched",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent",
+        "inchesPerWeek": 0.75
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "frequent",
+        "inchesPerWeek": 0.75
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "frequent",
+        "inchesPerWeek": 0.75
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+        "https://extension.usu.edu/yardandgarden/research/radishes-in-the-garden.php"
+      ],
+      "notes": "0.5 to 1 in/week, frequent and uniform; swings in moisture crack roots. Establishing need is a judgement call."
+    }
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [],
+    "aliases": [
+      "Shallots",
+      "Shallot"
+    ],
+    "fallDaysAdjust": 0,
+    "id": "shallot",
+    "name": "Shallot (from seed)",
+    "latin": "Allium cepa (Aggregatum)",
+    "seasons": [
+      "spring"
+    ],
+    "frostTolerance": "hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 8,
+      "max": 12
+    },
+    "daysToMaturity": {
+      "min": 100,
+      "max": 120,
+      "from": "transplant"
+    },
+    "germSoilTemp": {
+      "min": 50,
+      "opt": 68,
+      "max": 85
+    },
+    "growTemp": {
+      "min": 45,
+      "opt": 65,
+      "max": 80
+    },
+    "fertility": {
+      "level": "moderate",
+      "notes": "Moderate feeder with shallow roots; fertile, weed-free soil, nitrogen early then stop as bulbs size up."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 8
+    },
+    "spacingIn": 4,
+    "depthIn": 0.25,
+    "viabilityYears": 1,
+    "notes": "Start indoors 10-12 weeks before last frost; transplant 4-6 weeks before last frost. Onion-family seed loses viability fast (1-2 yrs). Harvest when tops yellow and fall; cure 2-3 weeks. Harvest: pull once when tops fall over and yellow, then cure 2–3 weeks; plan about a 1–2 week window. No sourced figure.",
+    "harvestDays": {
+      "min": 7,
+      "max": 14
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "none",
+        "rhythm": "deep"
+      },
+      "dryOffDays": 21,
+      "source": "estimate",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/shallots-in-the-garden",
+        "https://www.rhs.org.uk/vegetables/shallots/grow-your-own"
+      ],
+      "notes": "Utah State: regular watering, soil moist 8 to 12 in deep. RHS: little needed once rooted, and none after bulbs swell. The weekly amount and the 3-week dry-off are judgement calls. Establishing need is a judgement call."
+    },
+    "plantBy": "04-30"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.hunker.com/13728410/how-to-grow-spinach",
+      "https://wpcdn.web.wsu.edu/wp-extension/uploads/sites/2060/2021/06/Vegetable-Gardening-in-Washington-State.pdf"
+    ],
+    "aliases": [
+      "Spinach"
+    ],
+    "fallDaysAdjust": 7,
+    "id": "spinach",
+    "name": "Spinach",
+    "latin": "Spinacia oleracea",
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "frostTolerance": "very-hardy",
+    "directSow": true,
+    "transplant": false,
+    "daysToMaturity": {
+      "min": 40,
+      "max": 50,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 40,
+      "opt": 68,
+      "max": 75
+    },
+    "growTemp": {
+      "min": 35,
+      "opt": 60,
+      "max": 70
+    },
+    "successionDays": 14,
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy nitrogen feeder; rich compost, pH 6.5-7.5. Even moisture."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 5,
+      "notes": "Tolerates part shade; a little shade extends season."
+    },
+    "spacingIn": 4,
+    "depthIn": 0.5,
+    "viabilityYears": 3,
+    "notes": "Germination falls off above ~75F soil and bolts with long days (>14h). Sow late summer to fall (and overwinter) and very early spring. Harvest: roughly 3–5 cuttings over 6–8 weeks before it bolts (figure from a secondary source, unverified).",
+    "harvestDays": {
+      "min": 42,
+      "max": 56
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "high",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "high",
+        "rhythm": "frequent"
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/spinach-in-the-garden.php",
+        "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/irrigating-vegetable-crops"
+      ],
+      "notes": "1 to 2 in/week throughout; shallow-rooted. Establishing need is a judgement call."
+    },
+    "plantBy": "04-30"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://harvesttotable.com/when-to-harvest-summer-squash-for-maximum-production/"
+    ],
+    "aliases": [
+      "Squash (Summer)"
+    ],
+    "fallDaysAdjust": 0,
+    "id": "summer-squash",
+    "name": "Summer squash / zucchini",
+    "latin": "Cucurbita pepo",
+    "seasons": [
+      "summer"
+    ],
+    "frostTolerance": "tender",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 2,
+      "max": 3
+    },
+    "daysToMaturity": {
+      "min": 45,
+      "max": 55,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 65,
+      "opt": 85,
+      "max": 95
+    },
+    "growTemp": {
+      "min": 65,
+      "opt": 80,
+      "max": 95
+    },
+    "successionDays": 21,
+    "fertility": {
+      "level": "heavy",
+      "notes": "Heavy feeder; compost-rich mounds, balanced fertilizer at flowering. Consistent water."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 8
+    },
+    "spacingIn": 24,
+    "depthIn": 1,
+    "viabilityYears": 4,
+    "notes": "Frost-tender and slow in cool soil. Don't start transplants earlier than 3 weeks (they resent root disturbance). Powdery mildew common late summer. Harvest: about 6–8 weeks of production per planting; plant every 10–14 days for a longer supply.",
+    "harvestDays": {
+      "min": 42,
+      "max": 56
+    },
+    "harvestSource": "researched",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "high",
+        "rhythm": "deep"
+      },
+      "finishing": {
+        "amount": "high",
+        "rhythm": "deep"
+      },
+      "source": "researched",
+      "refs": [
+        "https://extension.usu.edu/yardandgarden/research/water-recommendations-for-vegetables.php",
+        "https://extensionpubs.unl.edu/publication/g2189/na/html/view",
+        "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/irrigating-vegetable-crops"
+      ],
+      "notes": "1 to 2 in/week, most critical at bud and flowering. Deep rhythm is judged from a 24 in root zone. Establishing need is a judgement call."
+    },
+    "plantBy": "07-15"
+  },
+  {
+    "source": "curated",
+    "reviewed": false,
+    "refs": [
+      "https://www.rhs.org.uk/advice/grow-your-own/vegetables/mizuna-mibuna",
+      "https://wpcdn.web.wsu.edu/wp-extension/uploads/sites/2060/2021/06/Vegetable-Gardening-in-Washington-State.pdf"
+    ],
+    "aliases": [
+      "Tatsoi"
+    ],
+    "fallDaysAdjust": 5,
+    "id": "tatsoi",
+    "name": "Tatsoi",
+    "latin": "Brassica rapa (Narinosa)",
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "frostTolerance": "very-hardy",
+    "directSow": true,
+    "transplant": true,
+    "weeksIndoors": {
+      "min": 3,
+      "max": 4
+    },
+    "daysToMaturity": {
+      "min": 40,
+      "max": 50,
+      "from": "sow"
+    },
+    "germSoilTemp": {
+      "min": 45,
+      "opt": 75,
+      "max": 85
+    },
+    "growTemp": {
+      "min": 40,
+      "opt": 60,
+      "max": 75
+    },
+    "successionDays": 14,
+    "fertility": {
+      "level": "moderate",
+      "notes": "Moderate; compost at planting, even moisture."
+    },
+    "light": {
+      "need": "full-sun",
+      "hoursMin": 5,
+      "notes": "Tolerates part shade."
+    },
+    "spacingIn": 8,
+    "depthIn": 0.25,
+    "viabilityYears": 4,
+    "notes": "Baby leaf in 20-30 days. Extremely cold tolerant (harvestable in snow). Bolts in summer; sow late summer through early fall and early spring. Harvest: cut-and-come-again like mizuna (re-cut every 5–14 days) until it bolts; no tatsoi-specific figure found.",
+    "harvestDays": {
+      "min": 28,
+      "max": 70
+    },
+    "harvestSource": "estimate",
+    "water": {
+      "establishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "growing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "finishing": {
+        "amount": "moderate",
+        "rhythm": "frequent"
+      },
+      "source": "estimate",
+      "refs": [],
+      "notes": "No watering figure found; treated like other shallow Asian greens. Establishing need is a judgement call."
+    },
+    "plantBy": "04-30"
+  }
+]
