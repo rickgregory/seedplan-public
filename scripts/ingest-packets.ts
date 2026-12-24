@@ -107,8 +107,8 @@ function usage() {
 If Seedplan has a login, create an access token in Settings → Login and set SEEDPLAN_TOKEN to it.
 
 If Seedplan runs on a server behind nginx, tunnel to its API (nginx's upload limit is too small for photos):
-  ssh -N -L 8788:127.0.0.1:8787 you@your-server.local      # in another terminal
-  npm run packets -- ~/Pictures/packets --api http://localhost:8788`);
+  ssh -N -L 8789:127.0.0.1:8787 you@your-server.local      # in another terminal
+  npm run packets -- ~/Pictures/packets --api http://localhost:8789`);
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
