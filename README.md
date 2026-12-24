@@ -2,7 +2,7 @@
 
 > **Putting it on a publicly accessible server?** Seedplan can run irrigation valves, so a deployed copy always asks for a login. Follow [docs/deploying.md](docs/deploying.md), and don't forward a port to it without the HTTPS steps there.
 
-Seedplan is a garden planner built around a simple idea - that you want to plan a garden using the plants that you have, in the precise location where you live. Tell Seedplan where you are and what seeds you have. It pulls current weather, forecasts and 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for each variety, and tells you when to start seeds indoors, direct sow them outside or transplant them. You can freely edit each plant profile if you need to, as well.
+Seedplan is a garden planner built around a simple idea - that you want to plan a garden using the plants that you have, in the precise location where you live. Tell Seedplan where you are and what seeds you have and it pulls current weather, forecasts and 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for each variety, then tells you when to start seeds indoors, direct sow them outside or transplant them. You can freely edit each plant profile if you need to, as well.
 
 You can also lay out beds on a garden plan then define what's planted in each bed and, since Seedplan is aware of dates and when plants are typically harvested, it will use that information to show when a bed will become available for the next planting. You can preview how your beds change on an interactive timeline.
 
