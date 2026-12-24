@@ -120,6 +120,18 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 If `nginx -t` reports a problem, copy the backup back; the running server is unchanged until a reload succeeds.
 
+## Environment variables
+None are needed on your own computer. Set them in the shell or the service file. API keys can also go in a file named `.env` in the repo root, one `NAME=value` per line (git ignores it).
+
+| Variable | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Key for the AI provider, if you'd rather not save it in Settings |
+| `SEEDPLAN_ALLOWED_HOSTS` | Names and addresses people use to reach a deployed Seedplan, separated by commas. Include the port only if it's part of the address, as in `your-server.local:8080`. Any other name gets a 403 |
+| `SEEDPLAN_DB` | Use a different database file |
+| `SEEDPLAN_API` | The Seedplan address `npm run packets` sends photos to |
+| `SEEDPLAN_TOKEN` | Access token for `npm run packets`, if that Seedplan has a login |
+| `PORT` | API port, normally 8787. The web app's proxy and the nginx example expect 8787, so change those too |
+
 ## Updating
 **Coming from a version without a login?** After the update everyone is locked out until you run `npm run password` on the server. The Mac app and `npm run packets` then need an access token from **Settings → Login**. Install the new nginx snippet as well.
 
