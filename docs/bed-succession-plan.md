@@ -31,7 +31,7 @@ Goal: plant each bed two or three times a year in the maritime Pacific Northwest
 | Slot 1 → 2 | Warm plant-out, measured and fuzzy: see below | late May – early Jun |
 | Slot 2 ends | 7-day highs fall below 65°F (warm crops stop ripening) | late Sep |
 | Slot 3a deadline | Full size by growth-end: daylight < 10 h, minus a 14-day fall slowdown | plant by roughly Jul 20 – Aug 25, depending on the crop |
-| Slot 3b deadline | ~85% of full size by growth-end; harvest Feb–Apr | plant by roughly Aug 15 – Sep 15 |
+| Slot 3b deadline | ~75% of full size by growth-end; harvest Feb–Apr | plant by roughly Aug 15 – Sep 20 |
 
 ### Slot 1 → 2: warm plant-out
 
@@ -60,7 +60,7 @@ The decision uses measurements first and is fuzzy: one cool night, or a few cool
 
 - The summer-tolerant flag (`summerTolerant`) landed in phase 1, because spring windows depend on it. Without a heat limit, other cool crops stop spring planting on Jun 30.
 - A transplant is counted as saving about half its weeks indoors, never more than 3 weeks, for crops whose days to maturity run from sowing.
-- Fall plantings get 14 extra days for slower growth, and overwintering crops need 85% of full size before winter. Long fall crops (more than 70 days) can be planted from Jun 1.
+- Fall plantings get 14 extra days for slower growth, and overwintering crops need 75% of full size before winter. Long fall crops (more than 70 days) can be planted from Jun 1.
 - Tender crops: heat-lovers (growing minimum 60°F or more) end their season when 7-day highs fall below 65°F, and the summer windows respect `plantBy`.
 - Not changed: celeriac still goes out from about Apr 20, because no profile field sets an earliest transplant date.
 
