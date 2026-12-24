@@ -7,7 +7,7 @@ How the code is organized, for anyone changing it. To install and use Seedplan, 
 - `apps/server` – Fastify + built-in `node:sqlite`. Persistence, caching of weather responses, Enrich (LLM), settings. Curated plant data lives in `apps/server/data/{crops,varieties}.json`; the database file `apps/server/data/seedplan.db` is created on first run and seeded from `seed-inventory.csv`, a sample inventory. Replace that file before the first run, or delete the sample seeds in the app.
 - `apps/monitor` – the small view-only gateway monitor page (see [Gateway monitor](../README.md#gateway-monitor)).
 - `apps/tent-mac` – the Mac app that shows the grow tent in the menu bar (see [Grow tent in the Mac menu bar](../README.md#grow-tent-in-the-mac-menu-bar)). Swift, built with its own script, not part of the npm workspace.
-- `apps/web` – Vite + React UI (light green-and-gold theme; palette variables at the top of `src/style.css`). Logic is in hooks; components only render.
+- `apps/web` – Vite + React UI (light green-and-gold theme; palette variables in `packages/core/theme.css`, shared with the gateway monitor). Logic is in hooks; components only render.
 - `config.json` – the starting location (Seattle), used until one is saved in Settings. It can also hold frost dates and the AI provider, never API keys. Anything saved in Settings takes precedence.
 
 ## Commands

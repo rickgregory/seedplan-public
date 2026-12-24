@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Seedplan is a garden planner that runs on the user's own computer or home server. It can also open real irrigation valves. For anything not covered here, see [README.md](README.md) and [docs/deploying.md](docs/deploying.md).
+Seedplan is a garden planner that runs on the user's own computer or home server. It can also open real irrigation valves. For anything not covered here, see [README.md](README.md), [docs/deploying.md](docs/deploying.md) and, for the code, [docs/development.md](docs/development.md).
 
 ## Setting it up
 Run `./install.sh --check` first, and again whenever something looks wrong. It changes nothing, says what to do next, and exits 1 if there's a problem.
@@ -21,6 +21,7 @@ To update a server, follow "Updating" in [docs/deploying.md](docs/deploying.md).
 
 ## Leave to the user
 - **Passwords:** `npm run password` needs a real terminal. Don't choose, type or ask for the password.
+- **Access tokens:** on a copy with a login, `npm run packets` and the Mac app each need one. The user creates it under **Settings → Login** and enters it themselves; don't ask for it in the chat.
 - **API keys:** they go in **Settings** or in `.env`, never in `config.json`, a commit or the chat. The planner, weather and garden map need none.
 - **Opening it to the internet:** router ports, DNS and certificates.
 
@@ -28,6 +29,7 @@ To update a server, follow "Updating" in [docs/deploying.md](docs/deploying.md).
 - Forward or open port 8787, or make the API listen on anything but `127.0.0.1`.
 - Use `npm start`, `npm run dev:server` or `--local` on a server to get around the login.
 - Delete, replace or commit `apps/server/data/seedplan.db`. It holds all the user's data.
+- Delete, replace or commit `apps/server/data/homekit/`. It holds the Apple Home pairing keys, and losing them means pairing again.
 - Start watering, or turn on automatic watering, unless the user asks for exactly that.
 
 ## Changing the code
