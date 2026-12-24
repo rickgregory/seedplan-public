@@ -1,6 +1,6 @@
 # Seedplan
 
-> **Putting it on a server?** Seedplan can run irrigation valves, so a deployed copy always asks for a login. Follow [docs/deploying.md](docs/deploying.md), and don't forward a port to it without the HTTPS steps there.
+> **Putting it on a publicly accessible server?** Seedplan can run irrigation valves, so a deployed copy always asks for a login. Follow [docs/deploying.md](docs/deploying.md), and don't forward a port to it without the HTTPS steps there.
 
 A garden planner built around your own seed inventory. It knows where you are, pulls current weather, forecasts and
 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you
