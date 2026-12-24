@@ -1,6 +1,6 @@
 # Watering classes
 
-> **Status: all four steps built 2026-12-05, not yet deployed.**
+> **Status: all four steps are built** (2026-12-05). How it works day to day is in the [README](../README.md); this is the design behind it.
 > Items marked *(proposed)* were not asked about; accepted when step 1 was approved.
 
 ## Goals
@@ -13,10 +13,10 @@
 |---|---|
 | Description | Two settings: **amount** (low / moderate / high) and **rhythm** (frequent and light / infrequent and deep) |
 | Growth stages | Three, each with its own need: **establishing**, **growing**, **finishing**. Finishing can be "stop watering" |
-| Data | The 15 built-in crops researched from extension-service sources; AI fills the rest, marked unreviewed; all editable |
+| Data | The 15 built-in crops researched from extension-service sources; a bundled table (`apps/server/data/water.json`) covers other common crops; AI fills the rest, marked unreviewed; all editable |
 | Alerts | Two levels, conflict and caution. Mismatches while a plant is establishing are only a note |
 | Beyond alerts | Suggest a bed, weekly water target per bed, irrigation suggestions |
-| Weather | Target adjusted for measured rain and for heat (Open-Meteo evapotranspiration), with the working shown |
+| Weather | Target adjusted for measured rain, for heat (Open-Meteo evapotranspiration) and for water Seedplan's own valve runs gave, with the working shown |
 | Mixed beds | The thirstiest plant sets the target; name those that may get too much |
 | Watering hardware | Drip or soaker, run by the Ecowitt valve |
 | Drip rate | From emitter spacing, line spacing and gallons per hour per emitter, plus the bed's size |
@@ -38,27 +38,29 @@ Compared between plantings in the **same bed** whose time in the ground overlaps
 Each alert has a **Why**: the two needs, the weeks affected, and where the facts came from. Alerts never block saving.
 
 ## Details *(proposed)*
-- **Amounts:** low about 0.5 in/week, moderate about 1, high about 1.5, in typical summer weather. To be checked against
-  the research; a profile can give its own figure.
-- **Stage dates:** establishing is 3 weeks after direct sowing or planting out. Finishing starts at first harvest, or for
-  dry-off crops (shallot, garlic) 2 to 3 weeks before clear-out. Both lengths editable per profile. All are estimates.
+- **Amounts:** low about 0.5 in/week, moderate about 1, high about 1.5, in typical summer weather. A
+  profile can give its own figure.
+- **Stage dates:** establishing is 3 weeks after direct sowing or planting out. Finishing starts at the expected
+  first harvest, or at the first pick you log. For dry-off crops (shallot, garlic) it starts 14 days before clear-out.
+  Both lengths are editable per profile. All dates except a logged pick are estimates.
 - **Varieties** inherit the crop's need and can override it, like other profile fields.
 - **Bed target:** establishing patches don't set it (they get the hand-water note), unless nothing else is in the bed.
-- **Suggest a bed:** when adding a planting, beds are ordered match, empty, caution, conflict over the planting's dates,
+- **Suggest a bed:** when adding a planting, beds are ordered match, empty, unknown, caution, conflict over the planting's dates,
   with sun, rotation and companion warnings shown alongside.
 - **Alerts appear** on the garden map only. No phone alerts.
 
 ## Bed target and irrigation
-- Weekly need = class amount × (recent evapotranspiration ÷ a typical Seattle summer week) − rain over the last 7 days,
-  never below zero. Evapotranspiration isn't fetched today and would be added to the weather request.
+- Weekly need = class amount × (evapotranspiration over the last 7 days ÷ a typical July or August week at your
+  location) − rain over the same 7 days − what Seedplan's own valve runs gave the bed, never below zero. Valve runs count
+  only when the bed has a drip layout and belongs to an irrigation zone.
 - Drip layout per bed gives inches per hour, so the need becomes minutes per week, split by rhythm (for example three
   short runs or one long one).
 - For a valve zone, propose run length, hours between runs and soil-moisture trigger. The user applies them; nothing
   changes the rules by itself, and the existing safety limits stay as they are.
-- Zones list moisture channels, not beds. Zones need an explicit bed link.
+- Each zone is linked to the beds it waters.
 - Moisture triggers by class are a judgement call, not calibrated to this soil, and are labelled as such.
 
-## Build order
+## Build order (all done)
 1. **Classes:** profile fields (core schema, variety overrides, profile form), researched data for the built-in crops,
    AI fill for the rest. Includes a way to fill existing AI profiles without overwriting edits.
 2. **Alerts:** stage dates and comparison in `packages/core`, shown with the other garden map warnings; suggest a bed.

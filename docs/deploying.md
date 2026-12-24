@@ -14,7 +14,12 @@ git clone https://github.com/rickgregory/seedplan-public.git /srv/seedplan
 cd /srv/seedplan
 ./install.sh --server
 ```
-To see what it would change without changing anything, run `./install.sh --server --dry-run`. It adds Seedplan to nginx's default site on Debian and Ubuntu. With any other nginx setup it gives you the one line to add yourself. Service and nginx files that already exist are left as they are.
+Options:
+- `--dry-run` shows what it would change, then stops.
+- `--hosts NAMES` sets the names and addresses you'll open Seedplan by, separated by commas.
+- `--yes` skips the questions and uses the suggested answers.
+
+The script adds Seedplan to nginx's default site on Debian and Ubuntu. With any other nginx setup it gives you the one line to add yourself. Service and nginx files that already exist are left as they are.
 
 **By hand:**
 
@@ -92,7 +97,7 @@ systemctl --user daemon-reload && systemctl --user restart seedplan-api.service
 - [ ] Only 80 and 443 are forwarded, and the server's firewall doesn't let 8787 in.
 - [ ] The password is long and used nowhere else.
 - [ ] The server's own updates, nginx and Node install themselves or are on your calendar, and you update Seedplan now and then.
-- [ ] Backups are kept somewhere other than the server. They hold any API keys saved in Settings, so keep them private.
+- [ ] Backups are kept somewhere other than the server. They hold any API keys saved in Settings and your Apple Home pairing keys, so keep them private.
 
 **Another proxy (Caddy, Traefik, a tunnel)** works if it runs on the same computer as Seedplan and passes on the original `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. Seedplan only believes those headers from its own computer, and refuses sign-ins without them.
 
@@ -108,7 +113,8 @@ systemctl --user daemon-reload && systemctl --user restart seedplan-api.service
 - **Web:** nginx serves the static build from `apps/web/dist/` (the gateway monitor is in `dist/monitor/`) at `/seedplan/` and proxies `/seedplan/api/` to the API on `127.0.0.1:8787` (`/etc/nginx/snippets/apps/seedplan.conf`).
 - **API:** a *user-level* systemd service, `seedplan-api.service` (`~/.config/systemd/user/`), running `tsx src/index.ts` from `apps/server` with `NODE_ENV=production` and `SEEDPLAN_ALLOWED_HOSTS` set to the host names/addresses the site is reached by (otherwise the API's Host check returns 403 behind nginx). It restarts automatically and starts at boot (lingering is enabled). No sudo is needed to restart it.
 - **Node:** 22.13 or later. Older versions have no `node:sqlite`, so check which Node both your shell and the service use.
-- **Data:** the SQLite database lives at `apps/server/data/seedplan.db` and is *not* in git. Curated plant data reloads from `crops.json` / `varieties.json` on every start, but never overwrites profiles you've edited in the app.
+- **Data:** the SQLite database lives at `apps/server/data/seedplan.db` and is *not* in git. Curated plant data reloads from `crops.json` / `varieties.json` on every start, but never overwrites profiles you've edited in the app. `water.json` and `hardiness.json` fill in watering needs and winter hardiness that a profile is missing.
+- **Apple Home:** if you use it, the pairing keys are in `apps/server/data/homekit/`, also not in git. They go with the database: losing either means pairing again, so back up both.
 
 **Web server config:** the nginx snippet is kept in [`deploy/nginx-seedplan.conf`](../deploy/nginx-seedplan.conf). It compresses the built JavaScript and CSS and lets browsers keep them. It only needs installing when that file changes, and it needs sudo (run on the server). Include it from your nginx `server` block:
 ```bash
@@ -127,7 +133,8 @@ None are needed on your own computer. Set them in the shell or the service file.
 |---|---|
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Key for the AI provider, if you'd rather not save it in Settings |
 | `SEEDPLAN_ALLOWED_HOSTS` | Names and addresses people use to reach a deployed Seedplan, separated by commas. Include the port only if it's part of the address, as in `your-server.local:8080`. Any other name gets a 403 |
-| `SEEDPLAN_DB` | Use a different database file |
+| `SEEDPLAN_DB` | Use a different database file. Change the path in the backup command under [Updating](#updating) to match |
+| `SEEDPLAN_HOMEKIT_DIR` | Keep the Apple Home pairing keys in a different folder, normally `apps/server/data/homekit`. Change it in the backup command too |
 | `SEEDPLAN_API` | The Seedplan address `npm run packets` sends photos to |
 | `SEEDPLAN_TOKEN` | Access token for `npm run packets`, if that Seedplan has a login |
 | `PORT` | API port, normally 8787. The web app's proxy and the nginx example expect 8787, so change those too |
@@ -138,9 +145,10 @@ None are needed on your own computer. Set them in the shell or the service file.
 On the server:
 ```bash
 cd /srv/seedplan
-# 1. back up the database (safe while the service is running)
+# 1. back up the database (safe while the service is running) and any Apple Home pairing keys
 mkdir -p ~/backups
 node -e "const {DatabaseSync}=require('node:sqlite'); new DatabaseSync('apps/server/data/seedplan.db').exec(\"VACUUM INTO '$HOME/backups/seedplan-$(date +%Y%m%d-%H%M%S).db'\")"
+if [ -d apps/server/data/homekit ]; then cp -a apps/server/data/homekit ~/backups/homekit-$(date +%Y%m%d-%H%M%S); fi
 # 2. get the code
 git pull --ff-only
 npm install
@@ -161,4 +169,5 @@ curl -s http://localhost/seedplan/api/auth/status                               
 - A `status=143` line in the journal right after a restart is just the old process being stopped; it's normal.
 - The static files go live at step 4 while the API still runs the old code until step 5, so do the two steps back to back.
 - **Roll back:** `git checkout <previous-commit>`, repeat steps 4–5, and restore the database from `~/backups/` (stop the service, copy the backup over `apps/server/data/seedplan.db`, delete any `seedplan.db-wal`/`-shm` next to it, start the service) if a newer version changed it.
+- **Restoring Apple Home:** if the pairing keys were lost, stop the service, copy the `homekit-…` backup to `apps/server/data/homekit`, restore the database saved with it, and start the service.
 - **Weather station receiver:** it is off by default. If you enable it (Settings → Weather station) it opens port 8788, which nginx doesn't proxy. Allow that port in the server's firewall and point the gateway at the server's address.
