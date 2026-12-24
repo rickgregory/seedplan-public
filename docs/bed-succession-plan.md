@@ -1,5 +1,7 @@
 # Bed succession plan
 
+> **Status: all three phases are built** (Dec 9, 2026). The phase notes below describe what the app does.
+
 Goal: plant each bed two or three times a year in the maritime Pacific Northwest.
 
 | Slot | Planted | Harvested |
@@ -14,26 +16,28 @@ Goal: plant each bed two or three times a year in the maritime Pacific Northwest
 - **Slot boundaries come from the climate**, recomputed each year from frost statistics, soil and air temperatures and daylight, not fixed dates.
 - **Separate cool and warm rules.**
   - Warm (frost-tender) crops go in Slot 2 only.
-  - Cool crops go in Slots 1 and 3. They may also fill Slot 2 if they're marked **summer-tolerant**: beet, carrot, turnip, chard, kale, collards, kohlrabi, scallions, and lettuce varieties marked heat/bolt tolerant. Spinach, mizuna, tatsoi, choi sum and other crops that bolt in long days are not summer-tolerant.
+  - Cool crops go in Slots 1 and 3. They may also fill Slot 2 if they're marked **summer-tolerant**: beet, carrot, turnip, chard, kale, collards, kohlrabi, scallions, and lettuce varieties marked heat/bolt tolerant. The mark is a setting on each plant profile ("Grows through summer"), so a crop on this list counts only once its profile has it. Spinach, mizuna, tatsoi, choi sum and other crops that bolt in long days are not summer-tolerant.
 - **Bed time starts at transplant.** Weeks indoors don't occupy the bed, so a Slot 3 crop can be started indoors while the Slot 2 crop finishes.
 - **Indoor starts.**
   - Every transplantable crop gets a seed-starting date: transplant date − weeks indoors − 7 days of hardening off. The calendar shows the hardening-off step.
   - For crops that can be direct sown or transplanted (turnip, lettuce, kale, beet…), the plan recommends transplanting when that lets the crop fit its slot or go out earlier, and direct sowing otherwise.
   - Crops missing `weeksIndoors` (for example turnip) get a value.
-- **Long-season crops** get a visible "Long season" badge naming the slots they take up, for example tomato: Slots 1–2, parsnip: 1–3, garlic: Slot 3 through next year's Slot 1. Bed plans place them across those slots and only offer crops that fit the time left.
-- **Carry-over.** An overwintered crop (garlic, overwintered onions, purple sprouting broccoli, any 3b sowing) marks the bed's next-year Slot 1 as occupied until its harvest ends.
+- **Long-season crops** get a visible "Long season" badge naming the slots they take up, for example parsnip: Slots 1–2, peppers: Slots 2–3, garlic: Slot 3 through next year's Slot 1. Bed plans place them across those slots and only offer crops that fit the time left.
+- **Carry-over.** An overwintered crop (garlic, overwintered onions, purple sprouting broccoli, any 3b sowing) marks the bed's next-year Slot 1 as occupied (see *Long season* under Phase 2 for the date).
 
-## How the slot boundaries are worked out (proposed)
+## How the slot boundaries are worked out
 
-| Boundary | Rule | Seattle, approx. |
+The changeover dates between slots are in the Phase 2 table below. These are the climate rules behind them:
+
+| Rule | Test | Seattle, approx. |
 |---|---|---|
 | Slot 1 opens | 7-day highs ≥ 45°F and soil ≥ 42°F (the crop's germination minimum, if higher) | early–mid Mar |
-| Slot 1 → 2 | Warm plant-out, measured and fuzzy: see below | late May – early Jun |
-| Slot 2 ends | 7-day highs fall below 65°F (warm crops stop ripening) | late Sep |
+| Warm plant-out | Measured and fuzzy: see below. Slot 2 planting begins when it passes with soil at 50°F; crops that need warmer soil wait longer | from about May 10 |
+| Warm crops stop ripening | 7-day highs fall below 65°F. Slot 2 itself hands over earlier, on Aug 20 in 2027, to leave time for a fall crop | late Sep |
 | Slot 3a deadline | Full size by growth-end: daylight < 10 h, minus a 14-day fall slowdown | plant by roughly Jul 20 – Aug 25, depending on the crop |
 | Slot 3b deadline | ~75% of full size by growth-end; harvest Feb–Apr | plant by roughly Aug 15 – Sep 20 |
 
-### Slot 1 → 2: warm plant-out
+### Warm plant-out
 
 The decision uses measurements first and is fuzzy: one cool night, or a few cool hours, doesn't hold planting back.
 
@@ -82,7 +86,7 @@ The decision uses measurements first and is fuzzy: one cool night, or a few cool
 - Fall windows are Slot 3a. An overwintering crop's fall window is split at the last date it can still reach full size; the later part is 3b, and its harvest runs to about Apr 30. A fall planting that can't mature before growth stops (garlic) is 3b.
 
 **Long season:**
-- A planting's bed time runs from planting to first picks plus the shortest harvest length (14 days if unknown). Overwintered plantings count until Apr 15.
+- A planting's bed time runs from planting to first picks plus the shortest harvest length (14 days if unknown). Overwintered plantings count until at least Apr 15. That is earlier than the Apr 30 end shown for their harvest: the last two weeks of picking aren't counted as using the bed.
 - A slot is taken when the planting holds the bed for more than half of it. Next year's Slot 1 counts as taken after 3 weeks of it. Slots in between are taken too.
 - A crop is long-season when even the planting that ties up the fewest slots takes two or more. Both ends of every window are tried, and overwintered sowings are a last resort.
 - In 2027, long-season crops are: celeriac, parsnip, safflower and alpine strawberry (Slots 1–2); peppers, eggplant, Brussels sprouts, Kalibos cabbage and radicchio (Slots 2–3); purple sprouting broccoli (Slot 2 through next year's Slot 1); garlic (Slot 3 through next year's Slot 1). Bachelor's button and California poppy also show as Slots 1–2, because they bloom for a long time.
@@ -99,7 +103,7 @@ Selecting a bed on the garden map shows a **Season plan** for that bed (this sea
   - **Plan** opens the planting form with the seed, method and date filled in, and the patch set to the free part's largest rectangle.
 - Plantings that overlap in the same patch at the same time are still flagged in the bed's planting list, as before. Plantings with no clear-out date are counted as staying, with a note.
 
-## Build order
+## Build order (all done)
 
 1. **Dates.**
    - Fix the planner rules: drop the Jul 31 spring cap, add the fall slowdown, open fall windows from June for long-season crops, and set warm plant-out and season-end rules.

@@ -16,7 +16,7 @@ The result would feed the bed's existing "Sun it gets" setting, shown as measure
 
 | Option | Cost | Notes |
 |---|---|---|
-| ESP32 or ESP8266 with a VEML7700 or TSL2591 lux chip | about $8-15 | Preferred. Both read from dim shade to full sun. The TSL2591 handles the brightest light best. The VEML7700 needs its gain set to minimum outdoors. |
+| ESP32 or ESP8266 with a VEML7700 or TSL2591 lux chip | about $8-15 for the board and sensor | Preferred, with the VEML7700. It reads to about 120,000 lux with its gain set to minimum, enough for midday sun (around 100,000). The TSL2591 tops out near 88,000, so it can clip in full sun. |
 | ESP32 with a BH1750 chip | about $5 | Cheapest. At default settings it tops out near 65k lux, below bright midday sun, so it needs a diffuser or reduced sensitivity. |
 | Xiaomi Mi Flora-type Bluetooth plant sensor | about $10-15 | Ready-made, with battery. Reports lux with moisture and temperature. Accuracy at full sun is unknown, and it is not weatherproof. |
 | Small solar cell as the sensor | about $3 | Current tracks sunlight closely over a wide range and never saturates. Crude. |
@@ -27,7 +27,7 @@ No Ecowitt light-only sensor that plugs into the gateway is known. Ecowitt weath
 
 ## Telling sun from shade
 
-- **Sample often.** One reading every 5-10 minutes gives a day-long timeline per bed.
+- **Sample often.** Read every 10-60 seconds and post averages every few minutes, since passing clouds can mislead single readings. That gives a day-long timeline per bed.
 - **Use a reference sensor in open sun.** A bed reading of 15k lux could be shade on a clear day or full sun under cloud. Compare each bed to the open-sky reading at the same moment. The Ecowitt station's solar-radiation reading could serve as the reference if the model has one. Otherwise use a second node in an open spot.
 - **Count direct-sun hours per day.** An interval counts as direct sun when the bed reads close to the reference. Average the daily total over a week or two, then map to the bed's sun setting using the usual rules of thumb (adjustable):
   - Full sun: 6 or more hours
@@ -51,19 +51,18 @@ DLI is the total light plants can use in a day, in mol/m²/day. These sensors sh
 | Shade under leaves | worse, because leaves change the light's colour |
 
 - **Calibrate with the dome on.** It blocks an unknown share of light, probably the largest error. Run the node in open sun for a few clear days and scale it to Open-Meteo's solar radiation for the location (DLI is roughly 2 × MJ/m²/day), or compare it with a borrowed PAR meter.
-- **Sample every 10-60 seconds** and post averages. This replaces the 5-10 minute readings suggested above, since passing clouds can mislead snapshots.
-- **Reference:** the current Ecowitt setup reports no solar radiation, so an open-sun node is needed.
+- **Reference:** unless your weather station measures solar radiation, an open-sun node is needed.
 - **Grow tent:** the lux conversion above is for daylight. Grow lights need a factor for the particular lamp, and lux sensors are poor with red/blue LEDs.
-- **Check before buying:** from memory, the TSL2591 tops out near 88,000 lux and the VEML7700 near 120,000, which would contradict the preference for the TSL2591 in full sun. Confirm on the datasheets. The VEML7700 also needs a correction formula in bright light.
+- **Bright light:** the VEML7700 reads less accurately in strong sun and needs a correction formula there. ESPHome's notes say direct sun can still be well off after correction, so calibrate it. Range figures are from [Adafruit](https://learn.adafruit.com/adafruit-veml7700?view=all) (VEML7700) and ESPHome ([TSL2591](https://esphome.io/components/sensor/tsl2591/), [VEML7700](https://esphome.io/components/sensor/veml7700/)); quoted limits vary with the gain setting and datasheet revision.
 
 ## Option 1 in detail: ESP32 or ESP8266 with a VEML7700 or TSL2591
 
-### Parts per node (about $15-25)
+### Parts per node (about $15-25 with enclosure, dome and cables)
 
 1. **Wi-Fi microcontroller board.** An ESP32 dev board (ESP32-DevKitC) or a Wemos/LOLIN D1 Mini for ESP8266. About $4-8 on Amazon or AliExpress, or $10-15 from Adafruit or SparkFun.
 2. **Light sensor breakout board** (not a bare chip, to avoid fine soldering):
-   - Adafruit VEML7700, about $5-7. Easiest, with a documented header and Stemma QT/Qwiic connector.
-   - Adafruit TSL2591, about $7. Reads bright light more accurately; pick it for the best full-sun readings.
+   - Adafruit VEML7700, about $5-7. The one to pick for full sun. Easiest, with a documented header and Stemma QT/Qwiic connector.
+   - Adafruit TSL2591, about $7. Better in dim light, but can clip in midday sun.
    - Generic AliExpress copies are cheaper but vary in quality.
 3. **Jumper wires or a Stemma QT cable.** Four connections: power, ground, SDA, SCL. A Stemma QT cable plugs in without soldering.
 4. **Weatherproof enclosure.** A small plastic project box or junction box with a clear lid. Light-coloured, to limit summer heat.
@@ -81,7 +80,7 @@ DLI is the total light plants can use in a day, in mol/m²/day. These sensors sh
 ### Firmware
 
 - **ESPHome** (free, no coding). A short YAML file names the sensor type and Wi-Fi details. Flash once from a browser or the command line; later updates go over Wi-Fi. It has built-in `veml7700` and `tsl2591` sensor types and can send readings to a URL or MQTT.
-- **Arduino sketch.** Adafruit publishes a library for each chip. The sketch reads lux every few minutes and sends an HTTP POST. More work than ESPHome, but gives full control of what is sent.
+- **Arduino sketch.** Adafruit publishes a library for each chip. The sketch reads lux, averages it and sends an HTTP POST every few minutes. More work than ESPHome, but gives full control of what is sent.
 
 For Seedplan, the node would post `{node, lux, time}` to a new endpoint, so either route works. The YAML or sketch would be written once the server side exists.
 
@@ -102,5 +101,3 @@ Two nodes: one in the open as the reference, one in the bed most worth understan
 - A daily direct-sun-hours calculation, normalised against the reference node.
 - A timeline on the bed's inspector, with a suggestion for (or fill-in of) the bed's sun setting.
 - Tests with simulated readings.
-
-Decision so far: wait on building this until the user asks.
