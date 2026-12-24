@@ -136,7 +136,7 @@ export const SPRING_MIN_AIR = 45;  // daily high, °F
 export const SPRING_MIN_SOIL = 42; // °F
 export const FORECAST_DAYS = 16;   // days of the series, from today, that come from the weather forecast
 export const TENDER_LOW = 38;      // lows below this are a risk to tender plants
-const WINTER_FRACTION = 0.85; // overwintering crops need most of their size before winter stall; they finish in spring
+const WINTER_FRACTION = 0.75; // overwintering crops should be about 75% mature when daylight drops below 10 hours (growers' rule of thumb, e.g. Johnny's Winter Growing Guide); applied to days to maturity
 
 /** Offsets (days vs. median last light frost) when each tolerance class can go outside. */
 const SPRING_OFFSET = { "half-hardy": { direct: -14, transplant: -21 }, hardy: { direct: -28, transplant: -28 }, "very-hardy": { direct: -42, transplant: -42 } } as const;

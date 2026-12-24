@@ -2,14 +2,11 @@
 
 > **Putting it on a publicly accessible server?** Seedplan can run irrigation valves, so a deployed copy always asks for a login. Follow [docs/deploying.md](docs/deploying.md), and don't forward a port to it without the HTTPS steps there.
 
-Seedplan is a garden planner built around a simple idea - that you want to plan a garden using the plants that you have, in the precise location where you live. Tell Seedplan where you are and what seeds you have and it researches each specific variety and then tells you when to start them indoors, direct sow them outside or transplant them. You can freely edit each plant profile if you need to, as well. 
+Seedplan is a garden planner built around a simple idea - that you want to plan a garden using the plants that you have, in the precise location where you live. Tell Seedplan where you are and what seeds you have. It pulls current weather, forecasts and 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for each variety, and tells you when to start seeds indoors, direct sow them outside or transplant them. You can freely edit each plant profile if you need to, as well.
 
-You can also layout beds on a garden plan then define what's planted in each bed and, since Seedplan is aware of dates and when plants are typically harvested, it will use that information to show when a bed will become available for the next planting. You can preview how your beds change on an interactive timeline. 
+You can also lay out beds on a garden plan then define what's planted in each bed and, since Seedplan is aware of dates and when plants are typically harvested, it will use that information to show when a bed will become available for the next planting. You can preview how your beds change on an interactive timeline.
 
-## Location aware
-Once you set a location Seedplan pulls current weather, forecasts and 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you when to start seeds indoors, when to transplant, and when to direct sow.
-
-If you have Ecowitt sensors and a gateway, Seedplan can pick up the data from those and will both show in its dashboards and use it to refine planting dates. 
+If you have Ecowitt sensors and a gateway, Seedplan can pick up the data from those, show it in its dashboards and use it to refine planting dates.
 
 ## Quick start
 **Using an AI agent? Point it at [AGENTS.md](https://github.com/rickgregory/seedplan-public/blob/main/AGENTS.md).**
@@ -40,13 +37,14 @@ It lists what it will change and asks before it starts; add `--dry-run` to see t
 | Tab | What it does |
 |---|---|
 | **Home** | The page the app opens on: current yard conditions and beds, the grow tent's temperature, humidity and VPD with its 24-hour VPD chart, and the coming month's to-do list. |
-| **Planting plan** | A to-do list for the coming month (seeds to start indoors, assuming ideal warmth and light, or to sow directly outdoors with a forecast check, with empty packets left out; seedlings to plant out; what comes next) and the plant-by deadlines, side by side with the calendar on a wide screen and one at a time on a phone; choosing a seed opens its windows and reasons in a side sheet. Also a 12-month calendar (start indoors / transplant / direct sow / harvest bars, frost season shaded; choose the next 3, 6 or 12 months — a seed is listed when its start-indoors, transplant or direct-sow window overlaps the period), and a per-seed detail view that explains *why* each window is what it is. |
+| **Planting plan** | A to-do list for the coming month, plant-by deadlines and a planting calendar for the next 3, 6 or 12 months. Choose a seed to see its windows and the reasons for them. See [How planting windows are chosen](#how-planting-windows-are-chosen). |
 | **Garden map** | Named canvases the size of your yard (or part of it), where you draw areas, beds, buildings, paths and trees. See *Garden map* below. |
 | **Weather & climate** | Current conditions, 30-day outlook chart, 16-day forecast, frost dates (32°F and 28°F), monthly normals and growing-degree days. |
 | **Grow tent** | Live temperature, humidity and lights-on status for an indoor tent (citrus over winter, seed starting), 24-hour charts, and active alerts. A red banner shows on every page while an alert is active. |
+| **Irrigation** | Watering zones, their rules and modes: tells you when a zone needs water and, if you opt in, runs a timed valve. See [Irrigation](#irrigation-soil-moisture-watering-with-an-ecowitt-valve). |
 | **Seed inventory** | Your packets with the resolved plant info: seasons to plant, sow method (direct / transplant), days to maturity, fertility, soil-germination and growing temperatures, light. Click a row for quantity, expiration and notes. Add, edit, import and export. |
 | **Plant profiles** | Edit the crop and variety data the planner uses (seasons, days to maturity, temperatures, fertility, light, spacing, watering…). Each profile shows its source (curated / AI / you) and whether it's reviewed. |
-| **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, AI provider/API key, and login (see below). |
+| **Settings** | Location, frost dates, plant-out rules, sensors, alerts, beds, Apple Home, AI provider and login. See [Settings](#settings). |
 
 ## Setting it up
 No accounts or API keys are needed for the planner, weather or garden map.
@@ -65,7 +63,7 @@ That's all the planner needs. Everything below is optional, and off until you se
 |---|---|---|
 | Profiles filled in by AI for plants it doesn't know | An Anthropic API key, or any OpenAI-compatible model, including a local one | **Settings → AI provider** ([details](#ai-features-and-choosing-the-provider)) |
 | Seeds added from packet photos | The same, with a model that reads images | `npm run packets` ([details](#adding-seeds-from-packet-photos)) |
-| Phone alerts | The free ntfy app, or Pushover | **Settings → Grow tent → Phone alerts**. Tick *Monitor my grow tent* to see it, even if you only want frost or sensor alerts |
+| Phone alerts | The free ntfy app, or Pushover | **Settings → Grow tent → Phone alerts** ([details](#phone-alerts)) |
 | Your yard's own weather and soil readings | An Ecowitt gateway and sensors | **Settings → Weather station** ([details](#weather-station-ecowitt)) |
 | Sensor and battery status, and soil readings by bed | An Ecowitt gateway | **Settings → Gateway monitor**, then **Beds** ([details](#gateway-monitor)) |
 | Grow tent readings and alerts | An indoor sensor, such as a WN31 on the gateway | **Settings → Grow tent** ([details](#grow-tent)) |
@@ -76,7 +74,28 @@ That's all the planner needs. Everything below is optional, and off until you se
 
 **Your data** is in one file, `apps/server/data/seedplan.db`, which git ignores. Back it up; to start again, stop the server and move it away, along with any `seedplan.db-wal` and `seedplan.db-shm` beside it.
 
-**Other commands:** `npm run dev:server` and `npm run dev:web` (the two halves of `npm start`, in separate terminals; the server restarts when its code changes), `npm run dev:monitor` (gateway monitor on <http://localhost:5174>), `npm test`, `npm run typecheck`.
+## Settings
+Everything here is changed in the app, on the **Settings** tab. You don't need to edit any files, and changes take effect without a restart.
+
+| Section | What you can set |
+|---|---|
+| **Frost dates** | Your own typical last spring and first fall dates, for light frost at 32°F and hard freeze at 28°F. Leave a date blank to use the weather history; **Reset to history** clears them all. Only the typical date moves; the year-to-year spread still comes from the history. |
+| **Frost tonight** (under Frost dates) | Phone alerts for [frost tonight](#frost-tonight), on or off. |
+| **Plant-out** | When nights are mild enough for tomatoes, squash, beans and other tender crops: what counts as a cold night (below 48°F for at least 4 hours), how many are allowed in a week (1), and the temperature that always means wait (38°F). |
+| **Weather station** | Receiving data from an Ecowitt gateway on or off, the receiver's port (8788), the soil temperature and soil moisture channels, and pairing. [Details](#weather-station-ecowitt) |
+| **Grow tent** | Monitoring on or off, the tent's name, which sensor readings to use, the limits for temperature, humidity, light and VPD, and how long a problem lasts before an alert and between reminders. [Details](#grow-tent) |
+| **Phone alerts** (under Grow tent) | ntfy or Pushover, with a test button. [Details](#phone-alerts) |
+| **Gateway monitor** | The gateway's IP address (blank turns the monitor off), phone alerts for sensors and dry beds, and your own names for sensors. [Details](#gateway-monitor) |
+| **Apple Home** | Publishing to Apple Home on or off, the bridge's port (51827), whether alerts are published, the setup code, and resetting the pairing. [Details](#apple-home-homekit) |
+| **Beds** | Add, rename and delete beds, choose the soil sensors in each, and set the moisture level that triggers an alert (20%; blank for none). [Details](#your-yard-and-beds) |
+| **AI provider** | Anthropic or an OpenAI-compatible service, the model, its address and your API key. [Details](#ai-features-and-choosing-the-provider) |
+| **Location** | Search for a town or ZIP code, or enter the name, coordinates and time zone yourself. |
+| **Login** (only on a copy that asks for one) | Password, passkeys, access tokens and signed-in browsers. [Details](#login) |
+
+Numbers in parentheses are the defaults. Some things are set elsewhere:
+- **Irrigation** zones, rules and modes, and the valve gateway, are on the **Irrigation** tab.
+- **Plant data**, such as days to maturity and temperatures, is under **Plant profiles**.
+- A few options for servers and scripts are [environment variables](docs/deploying.md#environment-variables).
 
 ## Garden map
 - **Canvases:** make as many as you like (for example Front yard, Backyard), each with its own width and depth. Lengths can be typed as `40`, `12.5` (feet), `12' 6"` or `6"`.
@@ -109,7 +128,7 @@ The Home page warns when the coming night may hurt something in the ground (mark
 - **How cold:** the lowest hourly forecast from now until 10 am, less an allowance for clear, still skies, when leaves get colder than the air: 3.6°F under little cloud and almost no wind, 1.8°F when partly clear with a light wind, 0.5°F otherwise. If cloud or wind isn't forecast, nothing is taken off and the warning says so.
 - **What it hurts:** damage is taken to start at about 32°F for tender plants, 28°F half-hardy, 24°F hardy and 15°F very hardy. Within 3°F of that is shown as *close*. These are rules of thumb; seedlings and new transplants stand less.
 - Plants without a profile are listed as not judged, and if there is no current forecast the page says frost can't be checked.
-- **Phone alert:** one a night, between 8 am and 10 pm, through the service set up under Grow tent; a second goes out only if a near miss turns into frost. Switch it off under **Settings → Frost dates**.
+- **Phone alert:** one a night, between 8 am and 10 pm, through your [phone alert service](#phone-alerts); a second goes out only if a near miss turns into frost. Switch it off under **Settings → Frost dates**.
 
 ## How watering works
 Plant profiles say how each plant wants to be watered. The garden map uses that to warn about clashes, suggest beds and set each bed's target, and the Irrigation tab uses it to suggest valve rules.
@@ -172,51 +191,26 @@ On the Irrigation tab, tick the beds a zone waters under **Edit zone** (a bed ca
 - **Drying off:** you're warned to stop watering a bed whose leading crop is drying off.
 - **What doesn't change:** only those three rules are applied; mode, test-run confirmation and safety limits stay as they are. A zone doesn't follow later changes in plantings or growth stage, so check back and apply again.
 
-## Layout
-- `packages/core` – platform-agnostic TypeScript: schemas, CSV, Open-Meteo parsing, climate and forecast refinement, the planner, and a typed `ApiClient`. It has **no Node or DOM APIs**, so a future React Native app can reuse it unchanged.
-- `apps/server` – Fastify + built-in `node:sqlite`. Persistence, caching of weather responses, Enrich (LLM), settings. Curated plant data lives in `apps/server/data/{crops,varieties}.json`; the database file `apps/server/data/seedplan.db` is created on first run and seeded from `seed-inventory.csv`, a sample inventory. Replace that file before the first run, or delete the sample seeds in the app.
-- `apps/monitor` – the small view-only gateway monitor page (see Gateway monitor below).
-- `apps/tent-mac` – the Mac app that shows the grow tent in the menu bar (see Grow tent in the Mac menu bar below). Swift, built with its own script, not part of the npm workspace.
-- `apps/web` – Vite + React UI (light green-and-gold theme; palette variables at the top of `src/style.css`). Logic is in hooks; components only render.
-
-## Configuration (`config.json`)
-```json
-{ "name": "Seattle, WA", "zip": "98101", "lat": 47.6062, "lon": -122.3321, "timezone": "America/Los_Angeles" }
-```
-This is a sample: **set your own location under Settings → Location** (search for a town or ZIP code, or enter coordinates) before relying on any dates. It takes effect straight away, with no restart. You can edit this file instead: `lat`, `lon` and `timezone` are required, and `zip` is only a label. Frost dates and planting windows assume northern-hemisphere seasons. Optional keys `frostOverride` and `llm` are described below.
-Anything you save under **Settings** is stored in the database and **takes precedence over `config.json`**; "Reset" there returns to the file/default. Restart the server after editing `config.json` by hand. Secrets never go in `config.json`.
-
-### Environment variables
-None are needed on your own computer. Set them in the shell or the service file. API keys can also go in a file named `.env` in the repo root, one `NAME=value` per line (git ignores it).
-
-| Variable | What it does |
-|---|---|
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Key for the AI provider, if you'd rather not save it in Settings |
-| `SEEDPLAN_ALLOWED_HOSTS` | Names and addresses people use to reach a deployed Seedplan, separated by commas. Any other name gets a 403 |
-| `SEEDPLAN_DB` | Use a different database file |
-| `SEEDPLAN_API` | The Seedplan address `npm run packets` sends photos to |
-| `SEEDPLAN_TOKEN` | Access token for `npm run packets`, if that Seedplan has a login |
-| `PORT` | API port, normally 8787. The web app's proxy and the nginx example expect 8787, so change those too |
-
 ## How the weather data works
 - **Forecast:** an *average of four models* (ECMWF, ICON, GEM, GFS) from Open-Meteo, per day over the models that cover it (ICON ≈ 7 days, GEM ≈ 10, others 16). Open-Meteo's default "best match" is effectively GFS alone here and ran several °F cooler than other models and NWS. It is still a ~11 km grid forecast, so it can differ from a downtown or hillside spot by a few °F.
-- **History & frost dates:** 10 years of ERA5 reanalysis (~9 km grid) → day-of-year normals, last-spring / first-fall frost dates at 32°F (light) and 28°F (hard) with early/median/late (1-in-10 / median / 9-in-10) dates. Backyard frost can come earlier or later, especially in low spots; see the override below.
+- **History & frost dates:** 10 years of ERA5 reanalysis (~9 km grid) → day-of-year normals, last-spring / first-fall frost dates at 32°F (light) and 28°F (hard) with early/median/late (1-in-10 / median / 9-in-10) dates. Backyard frost can come earlier or later, especially in low spots.
 - **Refinement:** the forecast is mapped into ERA5's frame using the last ~2 weeks of model-vs-ERA5 differences (capped), trusted fully for 7 days, faded to climate by day 16, and then climate normals shifted by the recent anomaly (decaying over ~10 days) out to a year. Each day carries an uncertainty (±σ). This "refined" series is what the planner uses.
 - **Caching:** forecast 1 hour, recent ERA5 6 hours, yearly history 1 year (in the `http_cache` table). If Open-Meteo is unreachable a stale copy is used.
 
 **Weekly averages** (Weather & climate): high, low, mean, soil temperature, daily light integral (DLI) and day length for each week, for the typical year and for this year so far. Weeks count from Jan 1. DLI is estimated from ERA5 solar radiation (MJ/m² × 2.04) for open, level ground, so a shaded bed gets less. Day length is shown both sunrise to sunset and with civil twilight. This year's figures are ERA5 too, so they compare like with like; they run a few days behind. If your station has a light sensor (e.g. WS69), each day's DLI is added up from its readings and kept for good (days covering under 22 hours are left out), and appears as **Your DLI** once a week has 5 such days. Light does not yet affect planting dates (see `docs/light-temperature-daylength.md`).
 
 ## How planting windows are chosen
-Rules of thumb applied to the plant profile and the refined weather (`packages/core/src/planner.ts`; the constants at the top are easy to tune):
-- **Warm-season (frost-tender) crops:** not before ~90% of years are past the last 32°F frost *and* soil is warm enough (direct sow: germination minimum − 5°F, "best from" the minimum; transplants: minimum − 10°F). Must reach maturity plus 14 days of harvest before the season ends (7-day average highs fall below the crop's minimum growing temperature, or the median first frost).
-- **Cool-season spring crops:** start 2–6 weeks before the median last frost depending on hardiness, but no transplanting or direct sowing until the 7-day average high reaches 45°F and soil reaches 42°F (or the germination minimum, if higher, when direct sowing); end in time to mature before highs exceed the crop's limit (or the end of July).
-- **Fall crops:** work backwards from when growth effectively stops — daylight under 10 hours (early November at your latitude), highs below the crop's minimum, or the hard-freeze date for half-hardy crops — minus days to maturity plus a slower-fall-growth allowance. Overwintering greens only need ~60% of full size before winter.
-- **Plant by (long-season crops):** crops that never get too hot to grow but need 100+ days (e.g. celeriac) can set a latest planting date (`plantBy`, "MM-DD") in their profile; without it the end-of-July rule would leave them no spring window. An explicit `plantBy` overrides the heat/July rule; `plantByFall` does the same for the computed fall date.
+Rules of thumb applied to the plant profile and the refined weather (in `packages/core/src/planner.ts`). You can adjust the frost dates and the plant-out rule under [Settings](#settings), and each plant's own figures under *Plant profiles*:
+- **Warm-season (frost-tender) crops:** not before ~90% of years are past the last 32°F frost *and* soil is warm enough (direct sow: germination minimum − 5°F, "best from" the minimum; transplants: minimum − 10°F) *and* the nights around the date are mild enough, by the rule under **Settings → Plant-out**. Must reach maturity plus 14 days of harvest before the season ends (the median first frost, or earlier if 7-day average highs fall below the crop's minimum growing temperature; crops with a minimum of 60°F or more use at least 65°F, because they stop ripening).
+- **Cool-season spring crops:** start 2–6 weeks before the median last frost depending on hardiness, but no transplanting or direct sowing until the 7-day average high reaches 45°F and soil reaches 42°F (or, if higher, the germination minimum when direct sowing, or 10°F below it when transplanting); end in time to mature before highs exceed the crop's limit. If highs never get that far, planting stops by June 30, or earlier if the fall window opens or the crop couldn't mature before growth ends. Crops marked as growing through summer can be planted until the fall window opens.
+- **Fall crops:** work backwards from when growth effectively stops — daylight under 10 hours (early November at your latitude), highs below the crop's minimum, or the hard-freeze date for half-hardy crops — minus days to maturity plus a slower-fall-growth allowance. Overwintering greens only need ~75% of full size before winter.
+- **Plant by (long-season crops):** crops that never get too hot to grow but need 100+ days (e.g. celeriac) can set a latest planting date (`plantBy`, "MM-DD") in their profile; without it, spring planting stops by June 30, or earlier if they couldn't mature before growth ends. An explicit `plantBy` overrides the heat limit and the June 30 stop; `plantByFall` does the same for the computed fall date.
 - **Plant-by dates:** the plant profile shows one line per planting season (the last date to direct sow or transplant, and to start seeds indoors), computed from the profile as edited and your climate. The Planting plan lists them for the next 3, 6 or 12 months and flags any seed-start or planting date within 21 days (on the page only; no phone alert).
 - **Overwintering crops** (e.g. purple sprouting broccoli, 150+ days): planted mid-summer for a late-winter harvest.
-- **Start indoors** = the transplant window shifted back by the crop's weeks indoors. Windows under 2 weeks are flagged "tight". Succession-sowing crops show a repeat interval.
+- **Start indoors** = the transplant window shifted back by the crop's weeks indoors plus 7 days of hardening off. Windows under 2 weeks are flagged "tight". Succession-sowing crops show a repeat interval.
 - **Harvest window** = planting window + days to maturity (first picks) through the plant's **harvest length** (how long one planting keeps producing). It only covers plantings that can still happen (a closed planting window gives no harvest; an open one counts from today). Tender crops stop at the end of the season, and heat-sensitive spring crops stop when highs pass their limit. Without a harvest length, only first-pick dates are shown.
 - Windows are computed for this year and next; closed windows are hidden unless you tick "include closed".
+- **On the Planting plan:** the calendar lists a seed when its start-indoors, transplant or direct-sow window overlaps the period you choose. The to-do list leaves out empty packets, assumes ideal warmth and light for seeds started indoors, and checks the forecast for those sown outdoors.
 
 ## Plant data
 All 20 starter seeds have curated crop and variety profiles with reference links; everything starts as **unreviewed** until you check it in *Plant profiles* ("Mark reviewed" or save). **Harvest length** (days one planting keeps producing) is stored per crop, with variety overrides where a variety differs (e.g. Aspabroc, Purple Sprouting). Each value is tagged *sourced* (a published figure, with reference links), *estimate* (a judgement call where no number was found — e.g. cabbage, napa, kale, miner's lettuce, perilla, mizuna, shallots, spinach, tatsoi), *AI estimate* or *yours*; edit it in *Plant profiles*. Plants without one — your own profiles, or older ones — can be filled by **Fill missing harvest lengths (AI)** on that page, and **Enrich** includes it for new plants; AI values are marked as such. Edits are never overwritten when the bundled data reloads; "Restore curated defaults" discards them. Temperatures are °F, lengths inches.
@@ -225,7 +219,7 @@ All 20 starter seeds have curated crop and variety profiles with reference links
 - **Import CSV** (same columns as your export: Plant, Plant Type, Variety, Packet Type, Supplier, Remaining/Initial Quantity, Expiration date, Purchase date). Matching is on Plant + Variety + Supplier; it previews first, adds new packets and updates quantities/dates, **never deletes**, and blank cells don't overwrite existing values. Re-importing the same file changes nothing.
 - **+ Add seed** or edit any row; **Export CSV** any time.
 - A seed whose plant has no profile shows **needs data** → press **Enrich** (AI fills it in as *AI / unreviewed*) or create a profile under *Plant profiles*.
-- Packets 3 or more years past the date entered get a "3+ yrs old" note (seed fades gradually, so it's only a nudge).
+- Packets 3 or more years past the date entered get a note such as "3+ years past the date entered" when you open the seed to edit it (seed fades gradually, so it's only a nudge).
 
 ## Adding seeds from packet photos
 Put photos in a folder **in pairs — packet front, then packet back** (next packet's front, back, …) and run:
@@ -237,12 +231,12 @@ npm run packets -- ~/Pictures/packets --sort time  # pair by file time instead o
 - **Order matters:** images are paired by filename in natural order (`IMG_2` before `IMG_10`), or by modification time with `--sort time`. Dotfiles (`.DS_Store`, `._*`) and non-images are ignored; an odd leftover image is skipped. The model also checks that front and back are the same packet and skips a pair that isn't.
 - **What it saves:** the seed row (plant, variety, supplier, notes with weight/price/lot/traits, expiration — a printed date, else "Packed for 2026" becomes Dec 2026 — and a seed count if printed) and, from the packet's own text, a **variety record**: days to maturity, soil temperature, sowing depth, spacing, frost tolerance, description. If the plant has no profile yet it creates one with the AI provider (marked *AI / unreviewed*). Packet-derived data is marked unreviewed too.
 - **Safe to re-run:** a seed already in the inventory (same plant + variety + supplier) is reported as "already there" and left alone. For an existing variety only *missing* values are filled in; yours are never overwritten. Plant and supplier names are matched to the spellings already in your inventory.
-- **Needs a vision-capable model and key:** it uses whatever you configured under Settings → AI provider (Claude models work; an OpenAI-compatible endpoint works only if its model accepts images). Photos are sent to that provider. Without a key it stops with a message after the first pair.
+- **Needs a model that reads images**, set up as in [AI features](#ai-features-and-choosing-the-provider). Photos are sent to that provider. If it isn't set up, the script stops with a message after the first pair.
 - **Photos:** JPEG, PNG, WebP, GIF; on a Mac, HEIC and large photos are converted/shrunk automatically (`sips`). Elsewhere, export JPEGs under 5 MB.
 - **Which database:** it talks to a running Seedplan API — `http://localhost:8787` by default (`--api` or `SEEDPLAN_API` to change). If Seedplan runs on a server behind nginx, tunnel to its API (nginx's default 1 MB upload limit is too small for photos), then point the script at the tunnel:
   ```bash
-  ssh -N -L 8788:127.0.0.1:8787 you@your-server.local     # leave running in another terminal
-  npm run packets -- ~/Pictures/packets --api http://localhost:8788
+  ssh -N -L 8789:127.0.0.1:8787 you@your-server.local     # leave running in another terminal
+  npm run packets -- ~/Pictures/packets --api http://localhost:8789
   ```
   A deployed Seedplan also needs an access token: create one that can add seed packets under **Settings → Login**, and set `SEEDPLAN_TOKEN` to it.
 - The same reader is available as `POST /api/packets/ingest` (1–3 base64 images, optional `dryRun`) for a future in-app "scan packet" button.
@@ -254,47 +248,38 @@ Monitors an indoor tent and alerts you (in the app and on your phone) when somet
 - **VPD charts:** the Grow tent tab plots VPD twice: the **last 24 hours as 15-minute values** and the **last 30 days as 2-hour values** (average per period with the lowest–highest reading shaded, your target band, out-of-range points in red, gaps where the sensor was silent). VPD is calculated per reading and then averaged. Nothing extra is collected: both are built from the stored readings (also `GET /api/tent/vpd?range=24h` or `30d`).
 - **Light hours** = time the light reading is at or above the "lights ON when light ≥" value. Use a lux/radiation reading, or an on/off value (1/0) from a smart plug on the lights. A gap in readings never counts as lit.
 - **Sensors:** (1) *Ecowitt gateway* — choose the report fields in Settings (the list shows what your gateway is sending right now, e.g. `temp1f` / `humidity1` for a multi-channel temperature-humidity sensor). They arrive through the weather-station receiver, so that must be enabled and paired. Temperature must be °F. (2) *Anything else* can POST readings: `POST /api/tent/readings` with JSON like `{"tempF": 68, "humidity": 55, "lightOn": true}` (any of `tempF`, `humidity`, `light`, `lightOn`) — from Home Assistant, an ESP32, an iPhone Shortcut, etc. **Apple Home/HomeKit has no web API**, so HomeKit sensors need a bridge such as Home Assistant (HomeKit Controller or Matter) forwarding readings to that endpoint. Ecowitt has no indoor light sensor that I know of; a smart plug on the lights, or a separate lux sensor posting `light`, covers it.
-- **Phone alerts:** [ntfy](https://ntfy.sh) (install the app, subscribe to a hard-to-guess topic; free) or [Pushover](https://pushover.net). Use **Save & send test** to check. Topics and keys are write-only (never shown again) and stored only in the local database. If a send fails it retries after 5 minutes instead of being lost; alerts always show in the app regardless.
 - The checks run every minute on the server (and on every reading), so alerts don't depend on having the page open.
+
+### Phone alerts
+Grow tent, frost, gateway and bed alerts all go to your phone through one service, set up under **Settings → Grow tent → Phone alerts**. Tick *Monitor my grow tent* to see it, even if you only want the other alerts.
+- **Service:** [ntfy](https://ntfy.sh) (install the app, subscribe to a hard-to-guess topic; free) or [Pushover](https://pushover.net). Use **Save & send test** to check.
+- Topics and keys are write-only (never shown again) and stored only in the local database.
+- If a grow tent, gateway or bed alert fails to send, it's tried again after 5 minutes instead of being lost. Grow tent alerts always show in the app regardless.
 
 ## Irrigation (soil-moisture watering with an Ecowitt valve)
 The **Irrigation** tab tells you when a zone needs water and, only if you opt in, opens a timed valve for you. It needs an Ecowitt gateway with IoT support (GW1200, GW2000, GW3000), a WFC01/WFC02 valve paired to it, and WH51 soil-moisture sensors feeding Seedplan's weather-station receiver.
-- **Suggested rules:** a zone linked to beds on the garden map suggests its moisture trigger, run length and wait between runs. See *Suggested zone rules* under *How watering works*.
+- **Suggested rules:** a zone linked to beds on the garden map suggests its moisture trigger, run length and wait between runs. See [Suggested zone rules](#suggested-zone-rules).
 - **Zones:** each zone links a valve to one or more moisture channels and has its own rules: water below X% moisture, run length, longest run, max minutes per day, hours between runs, a local-time watering window (default 05:00–09:00), skip if rain ≥ 0.1″ is forecast for today/tomorrow or already fell, and skip if it could freeze (default ≤ 34°F). Moisture readings older than 30 minutes are ignored. Defaults are conservative starting points, not horticultural advice — watch your readings for a few days, then tune.
 - **Modes:** *Off*; *Advice only* (default: shows "needs water" and why, logs one suggestion a day, never touches the valve); *Automatic* (starts timed runs).
-- **Locked until you've tested:** *Automatic* can't be selected until you've pressed **Water now** for a minute or two, **stood at the valve** and watched it open and close by itself, and confirmed on the page.
+- **Locked until you've tested:** *Automatic* can't be selected until you've pressed **Water now** for a minute or two, watched **at the valve** as it opened and closed by itself, and confirmed on the page.
 - **Safety, enforced in the server (not just the screen):** every run is *timed* so the valve closes itself (Seedplan never sends "stay on"); no run longer than 120 min and no more than 240 min per zone per day, whatever the settings; one run per zone at a time; manual runs need an explicit confirmation; after each run a watchdog reads the valve and sends a stop if it's still open (and pauses automation with an alert if it ignores that); stale/missing data, rain, freezing, cooldown and daily-cap block automatic runs; three failures in a row pause automation; nothing is retried in a loop.
 - **The gateway API is unofficial.** The request format (`/get_iot_device_list`, `/parse_quick_cmd_iot` with `quick_run` in minutes and `quick_stop`) follows the community project [ecowitt-controller](https://github.com/mplogas/ecowitt-controller) (MIT), whose notes say it was verified on real WFC01/WFC02 hardware. It has **not** been tried against a real gateway from Seedplan yet — that is what the supervised test run is for. A firmware update could change it. The gateway address must be a local one (192.168.x.x, 10.x, 172.16–31.x or `.local`). Its optional password is stored in the local database and never sent back to the browser.
 - **Run it on one machine only.** If two computers run Seedplan with the same gateway configured and automatic mode on, both would try to water. Enable automation on exactly one.
 - Drip lines need a filter and pressure regulator, and the WFC01's flow range must suit your layout; Seedplan doesn't check that.
 
-## Frost-date override
-Weather-history frost dates may not match your yard. Enter your own typical (median) dates under **Settings → Frost dates**, or in `config.json` (all keys optional, `MM-DD`):
-```json
-"frostOverride": {
-  "light": { "lastSpring": "04-05", "firstFall": "11-01" },
-  "hard":  { "lastSpring": "03-20", "firstFall": "11-25" }
-}
-```
-`light` = 32°F, `hard` = 28°F. Only the median moves; the year-to-year spread is kept from the history. The Weather tab and the planner use it immediately.
-
 ## AI features and choosing the provider
-An LLM is optional. Only these use one:
+An LLM is optional. These features use one:
 - **Enrich** (Seed inventory, on a seed marked *needs data*): fills in a crop or variety profile. Needs a text model.
 - **Fill missing harvest lengths (AI)** (Plant profiles): looks up harvest length for plants without one. Needs a text model.
+- **Fill missing watering needs (AI)** (Plant profiles): does the same for [watering needs](#watering-needs). Needs a text model.
+- **Suggest pairs (AI)** (companions, under Plant profiles): suggests which plants on your garden map do well or badly together. Needs a text model.
 - **Packet photo import** (`npm run packets`, `POST /api/packets/ingest`): reads packet photos, and may look up a new plant's profile too. Needs a vision-capable model.
 
-**Save & test** in Settings also calls the model, to check the connection. Everything else (planting plan, weather, grow tent, irrigation, weather station, gateway monitor, CSV import/export, editing by hand) works without one, and data a model already filled in stays usable. Configure the provider under **Settings → AI provider** (provider, model, endpoint, API key, "Save & test"), or in `config.json`:
-```json
-"llm": { "provider": "anthropic", "model": "claude-sonnet-5-5" }
-```
-```json
-"llm": { "provider": "openai-compatible", "baseUrl": "http://localhost:11434/v1", "model": "llama3.1" }
-```
-```json
-"llm": { "provider": "openai-compatible", "baseUrl": "https://your-host/v1", "model": "hermes-3", "apiKeyEnv": "HERMES_API_KEY" }
-```
-- `anthropic` reads `ANTHROPIC_API_KEY`; `openai-compatible` (Ollama, LM Studio, llama.cpp, vLLM, OpenRouter, hosted Hermes…) reads `OPENAI_API_KEY` and needs no key for `localhost` servers. `apiKeyEnv` changes the variable name. Put keys in `.env` in the repo root, or paste one into Settings.
+**Save & test** in Settings also calls the model, to check the connection. Everything else (planting plan, weather, grow tent, irrigation, weather station, gateway monitor, CSV import/export, editing by hand) works without one, and data a model already filled in stays usable.
+
+Choose the provider, model and API key under **Settings → AI provider**, then press **Save & test**.
+- **OpenAI-compatible** covers Ollama, LM Studio, llama.cpp, vLLM, OpenRouter, hosted Hermes and others. Enter its address, such as `http://localhost:11434/v1`. Servers on `localhost` need no key.
+- If you'd rather not save a key in Settings, put it in an [environment variable](docs/deploying.md#environment-variables): `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` for an OpenAI-compatible service. **Advanced** lets you use a different variable name.
 - A key saved in Settings lives only in the local database, is never sent back to the browser, and is deleted if you change the provider or endpoint without re-entering it.
 - Replies are validated against the profile schema (one automatic retry); `<think>` blocks and code fences are tolerated. A Claude subscription (e.g. Pro) does not include API access; an Anthropic API key is separate and pay-per-use.
 
@@ -308,11 +293,11 @@ What it does with the data:
 - **Weather tab → "Your yard":** live temperature, humidity, wind, rain, soil temperature/moisture; a warning if reports stop for 15+ minutes; the last days' lows/highs; and the frost your station actually recorded this year.
 - **Measured soil wins:** once the soil-temperature channel is reporting, its readings outrank the forecast and history at once (no 7-day wait). Past days use the probe's daily means; today is its 24-hour mean; the next 7 days keep the forecast's day-to-day trend but start from your reading, and the difference then fades out. If the probe is silent for 6 hours, the outlook falls back to the forecast.
 - **Prediction log:** once a day, while the probe is reporting, the soil forecast for the next 30 days is saved, both as modelled and as corrected to the probe. `/api/soil-accuracy` compares them with the probe's daily means for days it covered in full. Nothing adjusts the forecast from this yet.
-- **Forecast correction:** once there are 7 *full* days of station data, the forecast is corrected to your yard (station − model) instead of to the ERA5 history, so lows/highs/soil in the outlook reflect your garden. The planner also uses your measured soil temperature for days already past. Fewer than 7 days → it keeps using ERA5.
-- **Frost log:** after a full year, use the recorded dates to set your own frost dates (Settings → Frost dates).
+- **Forecast correction:** once there are 7 *full* days of station data, the forecast is corrected to your yard (station − model), so lows/highs/soil in the outlook reflect your garden. Until then it's corrected to the ERA5 history. This wait doesn't apply to measured soil temperature, which counts at once, as above.
+- **Frost log:** after a full year, you can enter the recorded dates as your own.
 - Raw readings are kept 14 days; daily summaries (low/high, soil mean/min/max, moisture, rain) are kept indefinitely. Full days need ≥ 20 hours of coverage. Daily summaries use the channels selected when the reading arrived.
 
-Security: the receiver runs on its **own port** and accepts only the paired gateway's PASSKEY (an identifier, not a secret — anyone on your network who sniffs it could send fake readings, so keep it on your home LAN). It can only store weather readings; the main API stays on `127.0.0.1`. The receiver starts only while the setting is on. Only the default Ecowitt (imperial: °F, inches, mph) protocol is supported — not the Wunderground-style GET upload.
+Security: the receiver runs on its **own port** and accepts only the paired gateway's PASSKEY (an identifier, not a secret — anyone on your network who sniffs it could send fake readings, so keep it on your home LAN). It can only store weather readings. The receiver starts only while the setting is on. Only the default Ecowitt (imperial: °F, inches, mph) protocol is supported — not the Wunderground-style GET upload.
 
 ## Your yard and beds
 The top of **Weather & climate** has two sections:
@@ -324,15 +309,14 @@ Add beds under **Settings → Beds** and tick the soil sensors in each (a sensor
 Each bed has a low-moisture level (default 20%, blank for none). After 30 minutes below it you get an alert such as "Soil moisture in Front Yard Tomato is low", then a daily reminder, and an all-clear once it's 3 points above the level. This needs **Send phone alerts** on under Gateway monitor. A sensor's silent, battery and signal alerts name its bed too.
 
 ## Gateway monitor
-A separate, view-only page showing the Ecowitt gateway and every sensor registered on it: readings, battery, signal, when each was last heard, the gateway's built-in sensor, uptime and firmware. When deployed as in [docs/deploying.md](docs/deploying.md), it is at `/seedplan/monitor/`.
+A separate, view-only page showing the Ecowitt gateway and every sensor registered on it: readings, battery, signal, when each was last heard, the gateway's built-in sensor, uptime and firmware. When deployed as in [docs/deploying.md](docs/deploying.md), it is at `/seedplan/monitor/`. On your own computer, run `npm run dev:monitor` while Seedplan is running and open <http://localhost:5174>.
 
 - **Set up:** Seedplan → Settings → Gateway monitor → enter the gateway's LAN IP address. The server then reads it every minute over the gateway's local API. It only sends GET requests, and keeps only the fields it shows (some responses contain Wi-Fi and access-point passwords, which are never stored or returned).
-- **Soil moisture ranges:** a soil sensor's card shows where its reading falls: Dry (under 20%), Getting dry (20–29%), Moist (30–50%), Very moist (51–60%), Wet (over 60%). These are a rule of thumb, not an Ecowitt or horticultural standard, and don't drive any alert.
-- **Alerts** use the notification service set up under Grow tent: gateway not answering or sensor silent (after 10 minutes), low battery (5 minutes), weak signal of 1 bar or less (30 minutes). Reminders repeat until fixed (6 or 24 hours), with an all-clear. If the grow tent watches the same sensor, you'll get both its "Sensor offline" alert and this one.
+- **Soil moisture ranges:** a soil sensor's card shows where its reading falls: Dry (under 20%), Getting dry (20–29%), Moist (30–50%), Very moist (51–60%), Wet (over 60%). These are a rule of thumb, not an Ecowitt or horticultural standard, and are only labels. Low-moisture alerts use each bed's [own level](#your-yard-and-beds), which also starts at 20% but can be changed.
+- **Alerts** use your [phone alert service](#phone-alerts): gateway not answering or sensor silent (after 10 minutes), low battery (5 minutes), weak signal of 1 bar or less (30 minutes). Reminders repeat until fixed (6 or 24 hours), with an all-clear. If the grow tent watches the same sensor, you'll get both its "Sensor offline" alert and this one.
 - A sensor removed from the gateway stays listed as silent until you press **Forget it** in Settings.
-- **Friendly names:** under Settings → Gateway monitor → Sensor names, give a sensor your own name. It's used on the monitor, in its alerts, and on the Grow tent, Irrigation and Weather & Climate pages; the gateway's name, model and ID stay visible on the monitor. Names are stored in Seedplan only (nothing changes on the gateway) and are tied to the sensor's ID. The other pages can match WN31, WH51 and WN34 sensors to their readings (WN34 untested on real hardware).
+- **Friendly names:** under Settings → Gateway monitor → Sensor names, give a sensor your own name. It's used on the monitor, in its alerts, and on the Grow tent, Irrigation and Weather & Climate pages; the gateway's name, model and ID stay visible on the monitor. Names are stored in Seedplan only (nothing changes on the gateway) and are tied to the sensor's ID. The other pages can match WN31, WH51 and WN34 sensors to their readings.
 - **What's confirmed:** a GW3000B (firmware V1.2.1) with a WN31 and a WH51 soil moisture sensor. The WH51's battery is judged by its voltage: low at 1.2 V or less, recovered above 1.3 V (our own thresholds; Ecowitt doesn't publish one that we found). Readings and battery levels from other sensor types haven't been checked against real hardware (their battery value is shown as-is and never alerts), nor has exactly how the gateway reports a sensor that stops transmitting.
-- **Develop:** `npm run dev:monitor` (port 5174, proxies `/api` to the server).
 
 ## Grow tent in the Mac menu bar
 `apps/tent-mac` is a small Mac app that shows the tent's temperature, humidity and VPD in the menu bar, e.g. `72° 59% 0.92 kPa`. It reads `/api/tent` from Seedplan every minute and changes nothing there. Click it for the time of the reading, active alerts and the last 24 hours of VPD against your target range.
@@ -364,7 +348,7 @@ VPD itself isn't shown: Apple's Home app has no sensor type for it. A value that
 - **Turn it on:** Settings → Apple Home → *Publish to Apple Home* → Save. Then on your iPhone, on the same network: Home → + → Add Accessory → More options → **Seedplan**, choose *Add Anyway* for the uncertified-accessory warning, and enter the code shown in Settings.
 - **Away from home and automations** need a HomePod or Apple TV set up as a home hub. For a notification, open a contact sensor in Home and turn on its notifications.
 - **Run it on one machine.** Pairing keys are kept in `apps/server/data/homekit/` (not in git; the database holds the bridge's identity and setup code). Losing either means pairing again.
-- **Firewall (Linux with ufw):** the bridge listens on TCP 51827 and is found by mDNS (UDP 5353, via the system's Avahi). From your home network only (change the address range to match yours):
+- **Firewall (Linux with ufw):** the bridge listens on TCP 51827 (unless you change the port in Settings) and is found by mDNS (UDP 5353, via the system's Avahi). From your home network only (change the address range to match yours):
 ```bash
 sudo ufw allow from 192.168.0.0/24 to any port 51827 proto tcp
 ```
@@ -373,11 +357,8 @@ sudo ufw allow from 192.168.0.0/24 to any port 5353 proto udp
 ```
 - **Tested** by pairing a software HomeKit client with the bridge on a Mac.
 
-## Deploying
-To run Seedplan on a home server behind nginx, at home or on the internet, see [docs/deploying.md](docs/deploying.md).
-
 ## Login
-There is one account: yours. `npm start` and `npm run dev:server` need no login, because they only answer on your own computer. Started any other way, such as the service in [docs/deploying.md](docs/deploying.md), Seedplan always asks for one.
+There is one account: yours. `npm start` and `npm run dev:server` need no login. Started any other way, such as the service in [docs/deploying.md](docs/deploying.md), Seedplan always asks for one.
 - **Password:** set it with `npm run password` on the computer Seedplan runs on, at least 12 characters. Run it again if you lose it.
 - **Passkeys:** under **Settings → Login** you can add your fingerprint, face or device PIN. They need HTTPS and a host name.
 - **Staying signed in:** 30 days after you last used it. Settings → Login lists the browsers signed in and can sign them out.
@@ -385,7 +366,10 @@ There is one account: yours. `npm start` and `npm run dev:server` need no login,
 - **Access tokens** let the Mac app and `npm run packets` in without your password. Each can do one thing, is shown once, and can be removed at any time.
 
 ## Security notes
-The API only accepts requests addressed to `localhost`/`127.0.0.1` and, for cross-origin calls, the web app's origin (`http://localhost:5173`). Set `SEEDPLAN_ALLOWED_HOSTS=host:port,…` if you serve it elsewhere. It listens on `127.0.0.1` only, so other computers reach it through a web server on the same machine. Passwords are stored as scrypt hashes, and sessions and tokens as SHA-256 hashes. API keys saved in Settings are stored as they are in the database file, so keep it and its backups private.
+The API only accepts requests addressed to `localhost`/`127.0.0.1` and, for cross-origin calls, the web app's origin (`http://localhost:5173`). If you serve it elsewhere, list the names people use in [`SEEDPLAN_ALLOWED_HOSTS`](docs/deploying.md#environment-variables). It listens on `127.0.0.1` only, so other computers reach it through a web server on the same machine. Passwords are stored as scrypt hashes, and sessions and tokens as SHA-256 hashes. API keys saved in Settings are stored as they are in the database file, so keep it and its backups private.
+
+## Changing the code
+How the code is organized, and the commands for working on it, are in [docs/development.md](docs/development.md).
 
 ## License
 [MIT](LICENSE)
