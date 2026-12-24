@@ -8,6 +8,17 @@ You can also lay out beds on a garden plan then define what's planted in each be
 
 If you have Ecowitt sensors and a gateway, Seedplan can pick up the data from those, show it in its dashboards and use it to refine planting dates.
 
+### Disclaimer 
+I named this Seedplan on a whim when it was a private project. This has no affiliation with any of the following projects: 
+
+• Seed Plan (seedplanag.com) — Agricultural software for growers, seed dealers, and agronomists to build field-by-field seed plans, map boundaries, and track farm management practices.
+
+• SeedPlan App (seedplan.app) — A Swedish gardening web application that acts as a frost-date-based sowing calendar, seed inventory tracker, and garden layout planner.
+
+• Seed Plan NGO (seedplan.org) — A non-profit organization operating evening study centers and scholarship programs for students in and around Madurai, India.
+
+• SEEDPLAN by Tree Breeding Australia (treebreeding.com/technology/seedplan) — Forestry and plant breeding software tools used to optimize genetic selection, mating, and seed orchard design.
+
 ## Quick start
 **Using an AI agent? Point it at [AGENTS.md](https://github.com/rickgregory/seedplan-public/blob/main/AGENTS.md).**
 
