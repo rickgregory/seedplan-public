@@ -46,7 +46,7 @@ It lists what it will change and asks before it starts; add `--dry-run` to see t
 | **Grow tent** | Live temperature, humidity and lights-on status for an indoor tent (citrus over winter, seed starting), 24-hour charts, and active alerts. A red banner shows on every page while an alert is active. |
 | **Seed inventory** | Your packets with the resolved plant info: seasons to plant, sow method (direct / transplant), days to maturity, fertility, soil-germination and growing temperatures, light. Click a row for quantity, expiration and notes. Add, edit, import and export. |
 | **Plant profiles** | Edit the crop and variety data the planner uses (seasons, days to maturity, temperatures, fertility, light, spacing, watering…). Each profile shows its source (curated / AI / you) and whether it's reviewed. |
-| **Settings** | Location, frost-date override, weather station, grow tent, gateway monitor, AI provider/API key, and login (see below). |
+| **Settings** | Location, frost dates, plant-out rules, sensors, alerts, beds, Apple Home, AI provider and login. See [Settings](#settings). |
 
 ## Setting it up
 No accounts or API keys are needed for the planner, weather or garden map.
@@ -77,6 +77,29 @@ That's all the planner needs. Everything below is optional, and off until you se
 **Your data** is in one file, `apps/server/data/seedplan.db`, which git ignores. Back it up; to start again, stop the server and move it away, along with any `seedplan.db-wal` and `seedplan.db-shm` beside it.
 
 **Other commands:** `npm run dev:server` and `npm run dev:web` (the two halves of `npm start`, in separate terminals; the server restarts when its code changes), `npm run dev:monitor` (gateway monitor on <http://localhost:5174>), `npm test`, `npm run typecheck`.
+
+## Settings
+Everything here is changed in the app, on the **Settings** tab. You don't need to edit any files, and changes take effect without a restart.
+
+| Section | What you can set |
+|---|---|
+| **Frost dates** | Your own typical last spring and first fall dates, for light frost at 32°F and hard freeze at 28°F. Leave a date blank to use the weather history; **Reset to history** clears them all. Only the typical date moves; the year-to-year spread still comes from the history. |
+| **Frost tonight** (under Frost dates) | Phone alerts for [frost tonight](#frost-tonight), on or off. |
+| **Plant-out** | When nights are mild enough for tomatoes, squash, beans and other tender crops: what counts as a cold night (below 48°F for at least 4 hours), how many are allowed in a week (1), and the temperature that always means wait (38°F). |
+| **Weather station** | Receiving data from an Ecowitt gateway on or off, the receiver's port (8788), the soil temperature and soil moisture channels, and pairing. [Details](#weather-station-ecowitt) |
+| **Grow tent** | Monitoring on or off, the tent's name, which sensor readings to use, the limits for temperature, humidity, light and VPD, and how long a problem lasts before an alert and between reminders. [Details](#grow-tent) |
+| **Phone alerts** (under Grow tent) | ntfy or Pushover, with a test button. Frost, gateway and bed alerts use this service too. It only shows while *Monitor my grow tent* is ticked. |
+| **Gateway monitor** | The gateway's IP address (blank turns the monitor off), phone alerts for sensors and dry beds, and your own names for sensors. [Details](#gateway-monitor) |
+| **Apple Home** | Publishing to Apple Home on or off, the bridge's port (51827), whether alerts are published, the setup code, and resetting the pairing. [Details](#apple-home-homekit) |
+| **Beds** | Add, rename and delete beds, choose the soil sensors in each, and set the moisture level that triggers an alert (20%; blank for none). [Details](#your-yard-and-beds) |
+| **AI provider** | Anthropic or an OpenAI-compatible service, the model, its address and your API key. [Details](#ai-features-and-choosing-the-provider) |
+| **Location** | Search for a town or ZIP code, or enter the name, coordinates and time zone yourself. |
+| **Login** (only on a copy that asks for one) | Password, passkeys, access tokens and signed-in browsers. [Details](#login) |
+
+Numbers in parentheses are the defaults. Some things are set elsewhere:
+- **Irrigation** zones, rules and modes, and the valve gateway, are on the **Irrigation** tab.
+- **Plant data**, such as days to maturity and temperatures, is under **Plant profiles**.
+- A few options for servers and scripts are [environment variables](#environment-variables).
 
 ## Garden map
 - **Canvases:** make as many as you like (for example Front yard, Backyard), each with its own width and depth. Lengths can be typed as `40`, `12.5` (feet), `12' 6"` or `6"`.
@@ -179,12 +202,22 @@ On the Irrigation tab, tick the beds a zone waters under **Edit zone** (a bed ca
 - `apps/tent-mac` – the Mac app that shows the grow tent in the menu bar (see Grow tent in the Mac menu bar below). Swift, built with its own script, not part of the npm workspace.
 - `apps/web` – Vite + React UI (light green-and-gold theme; palette variables at the top of `src/style.css`). Logic is in hooks; components only render.
 
-## Configuration (`config.json`)
+## Configuration files (optional)
+Use the [Settings](#settings) tab for normal setup. `config.json` is for setting defaults from a file, for example on a server you set up by script. It can hold only the location, frost dates and AI provider:
 ```json
-{ "name": "Seattle, WA", "zip": "98101", "lat": 47.6062, "lon": -122.3321, "timezone": "America/Los_Angeles" }
+{
+  "name": "Seattle, WA", "zip": "98101", "lat": 47.6062, "lon": -122.3321, "timezone": "America/Los_Angeles",
+  "frostOverride": {
+    "light": { "lastSpring": "04-05", "firstFall": "11-01" },
+    "hard": { "lastSpring": "03-20", "firstFall": "11-25" }
+  },
+  "llm": { "provider": "openai-compatible", "baseUrl": "http://localhost:11434/v1", "model": "llama3.1" }
+}
 ```
-This is a sample: **set your own location under Settings → Location** (search for a town or ZIP code, or enter coordinates) before relying on any dates. It takes effect straight away, with no restart. You can edit this file instead: `lat`, `lon` and `timezone` are required, and `zip` is only a label. Frost dates and planting windows assume northern-hemisphere seasons. Optional keys `frostOverride` and `llm` are described below.
-Anything you save under **Settings** is stored in the database and **takes precedence over `config.json`**; "Reset" there returns to the file/default. Restart the server after editing `config.json` by hand. Secrets never go in `config.json`.
+- **Settings win:** anything saved in Settings takes precedence over this file. **Reset** there goes back to the file.
+- **Required:** `lat`, `lon` and `timezone`. `zip` is only a label, and every key in `frostOverride` (dates as `MM-DD`) is optional.
+- **`llm`:** `provider` is `anthropic` or `openai-compatible`; `baseUrl` is only for the second. `apiKeyEnv` names a different environment variable to read the key from.
+- Restart the server after editing the file, and never put API keys in it.
 
 ### Environment variables
 None are needed on your own computer. Set them in the shell or the service file. API keys can also go in a file named `.env` in the repo root, one `NAME=value` per line (git ignores it).
@@ -200,15 +233,15 @@ None are needed on your own computer. Set them in the shell or the service file.
 
 ## How the weather data works
 - **Forecast:** an *average of four models* (ECMWF, ICON, GEM, GFS) from Open-Meteo, per day over the models that cover it (ICON ≈ 7 days, GEM ≈ 10, others 16). Open-Meteo's default "best match" is effectively GFS alone here and ran several °F cooler than other models and NWS. It is still a ~11 km grid forecast, so it can differ from a downtown or hillside spot by a few °F.
-- **History & frost dates:** 10 years of ERA5 reanalysis (~9 km grid) → day-of-year normals, last-spring / first-fall frost dates at 32°F (light) and 28°F (hard) with early/median/late (1-in-10 / median / 9-in-10) dates. Backyard frost can come earlier or later, especially in low spots; see the override below.
+- **History & frost dates:** 10 years of ERA5 reanalysis (~9 km grid) → day-of-year normals, last-spring / first-fall frost dates at 32°F (light) and 28°F (hard) with early/median/late (1-in-10 / median / 9-in-10) dates. Backyard frost can come earlier or later, especially in low spots; if so, enter your own dates under **Settings → Frost dates**.
 - **Refinement:** the forecast is mapped into ERA5's frame using the last ~2 weeks of model-vs-ERA5 differences (capped), trusted fully for 7 days, faded to climate by day 16, and then climate normals shifted by the recent anomaly (decaying over ~10 days) out to a year. Each day carries an uncertainty (±σ). This "refined" series is what the planner uses.
 - **Caching:** forecast 1 hour, recent ERA5 6 hours, yearly history 1 year (in the `http_cache` table). If Open-Meteo is unreachable a stale copy is used.
 
 **Weekly averages** (Weather & climate): high, low, mean, soil temperature, daily light integral (DLI) and day length for each week, for the typical year and for this year so far. Weeks count from Jan 1. DLI is estimated from ERA5 solar radiation (MJ/m² × 2.04) for open, level ground, so a shaded bed gets less. Day length is shown both sunrise to sunset and with civil twilight. This year's figures are ERA5 too, so they compare like with like; they run a few days behind. If your station has a light sensor (e.g. WS69), each day's DLI is added up from its readings and kept for good (days covering under 22 hours are left out), and appears as **Your DLI** once a week has 5 such days. Light does not yet affect planting dates (see `docs/light-temperature-daylength.md`).
 
 ## How planting windows are chosen
-Rules of thumb applied to the plant profile and the refined weather (`packages/core/src/planner.ts`; the constants at the top are easy to tune):
-- **Warm-season (frost-tender) crops:** not before ~90% of years are past the last 32°F frost *and* soil is warm enough (direct sow: germination minimum − 5°F, "best from" the minimum; transplants: minimum − 10°F). Must reach maturity plus 14 days of harvest before the season ends (7-day average highs fall below the crop's minimum growing temperature, or the median first frost).
+Rules of thumb applied to the plant profile and the refined weather (in `packages/core/src/planner.ts`). You can adjust the frost dates and the plant-out rule under [Settings](#settings), and each plant's own figures under *Plant profiles*:
+- **Warm-season (frost-tender) crops:** not before ~90% of years are past the last 32°F frost *and* soil is warm enough (direct sow: germination minimum − 5°F, "best from" the minimum; transplants: minimum − 10°F) *and* the nights around the date are mild enough, by the rule under **Settings → Plant-out**. Must reach maturity plus 14 days of harvest before the season ends (7-day average highs fall below the crop's minimum growing temperature, or the median first frost).
 - **Cool-season spring crops:** start 2–6 weeks before the median last frost depending on hardiness, but no transplanting or direct sowing until the 7-day average high reaches 45°F and soil reaches 42°F (or the germination minimum, if higher, when direct sowing); end in time to mature before highs exceed the crop's limit (or the end of July).
 - **Fall crops:** work backwards from when growth effectively stops — daylight under 10 hours (early November at your latitude), highs below the crop's minimum, or the hard-freeze date for half-hardy crops — minus days to maturity plus a slower-fall-growth allowance. Overwintering greens only need ~60% of full size before winter.
 - **Plant by (long-season crops):** crops that never get too hot to grow but need 100+ days (e.g. celeriac) can set a latest planting date (`plantBy`, "MM-DD") in their profile; without it the end-of-July rule would leave them no spring window. An explicit `plantBy` overrides the heat/July rule; `plantByFall` does the same for the computed fall date.
@@ -268,33 +301,17 @@ The **Irrigation** tab tells you when a zone needs water and, only if you opt in
 - **Run it on one machine only.** If two computers run Seedplan with the same gateway configured and automatic mode on, both would try to water. Enable automation on exactly one.
 - Drip lines need a filter and pressure regulator, and the WFC01's flow range must suit your layout; Seedplan doesn't check that.
 
-## Frost-date override
-Weather-history frost dates may not match your yard. Enter your own typical (median) dates under **Settings → Frost dates**, or in `config.json` (all keys optional, `MM-DD`):
-```json
-"frostOverride": {
-  "light": { "lastSpring": "04-05", "firstFall": "11-01" },
-  "hard":  { "lastSpring": "03-20", "firstFall": "11-25" }
-}
-```
-`light` = 32°F, `hard` = 28°F. Only the median moves; the year-to-year spread is kept from the history. The Weather tab and the planner use it immediately.
-
 ## AI features and choosing the provider
 An LLM is optional. Only these use one:
 - **Enrich** (Seed inventory, on a seed marked *needs data*): fills in a crop or variety profile. Needs a text model.
 - **Fill missing harvest lengths (AI)** (Plant profiles): looks up harvest length for plants without one. Needs a text model.
 - **Packet photo import** (`npm run packets`, `POST /api/packets/ingest`): reads packet photos, and may look up a new plant's profile too. Needs a vision-capable model.
 
-**Save & test** in Settings also calls the model, to check the connection. Everything else (planting plan, weather, grow tent, irrigation, weather station, gateway monitor, CSV import/export, editing by hand) works without one, and data a model already filled in stays usable. Configure the provider under **Settings → AI provider** (provider, model, endpoint, API key, "Save & test"), or in `config.json`:
-```json
-"llm": { "provider": "anthropic", "model": "claude-sonnet-5-5" }
-```
-```json
-"llm": { "provider": "openai-compatible", "baseUrl": "http://localhost:11434/v1", "model": "llama3.1" }
-```
-```json
-"llm": { "provider": "openai-compatible", "baseUrl": "https://your-host/v1", "model": "hermes-3", "apiKeyEnv": "HERMES_API_KEY" }
-```
-- `anthropic` reads `ANTHROPIC_API_KEY`; `openai-compatible` (Ollama, LM Studio, llama.cpp, vLLM, OpenRouter, hosted Hermes…) reads `OPENAI_API_KEY` and needs no key for `localhost` servers. `apiKeyEnv` changes the variable name. Put keys in `.env` in the repo root, or paste one into Settings.
+**Save & test** in Settings also calls the model, to check the connection. Everything else (planting plan, weather, grow tent, irrigation, weather station, gateway monitor, CSV import/export, editing by hand) works without one, and data a model already filled in stays usable.
+
+Choose the provider, model and API key under **Settings → AI provider**, then press **Save & test**.
+- **OpenAI-compatible** covers Ollama, LM Studio, llama.cpp, vLLM, OpenRouter, hosted Hermes and others. Enter its address, such as `http://localhost:11434/v1`. Servers on `localhost` need no key.
+- If you'd rather not save a key in Settings, put it in an [environment variable](#environment-variables): `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` for an OpenAI-compatible service. **Advanced** lets you use a different variable name.
 - A key saved in Settings lives only in the local database, is never sent back to the browser, and is deleted if you change the provider or endpoint without re-entering it.
 - Replies are validated against the profile schema (one automatic retry); `<think>` blocks and code fences are tolerated. A Claude subscription (e.g. Pro) does not include API access; an Anthropic API key is separate and pay-per-use.
 
@@ -364,7 +381,7 @@ VPD itself isn't shown: Apple's Home app has no sensor type for it. A value that
 - **Turn it on:** Settings → Apple Home → *Publish to Apple Home* → Save. Then on your iPhone, on the same network: Home → + → Add Accessory → More options → **Seedplan**, choose *Add Anyway* for the uncertified-accessory warning, and enter the code shown in Settings.
 - **Away from home and automations** need a HomePod or Apple TV set up as a home hub. For a notification, open a contact sensor in Home and turn on its notifications.
 - **Run it on one machine.** Pairing keys are kept in `apps/server/data/homekit/` (not in git; the database holds the bridge's identity and setup code). Losing either means pairing again.
-- **Firewall (Linux with ufw):** the bridge listens on TCP 51827 and is found by mDNS (UDP 5353, via the system's Avahi). From your home network only (change the address range to match yours):
+- **Firewall (Linux with ufw):** the bridge listens on TCP 51827 (unless you change the port in Settings) and is found by mDNS (UDP 5353, via the system's Avahi). From your home network only (change the address range to match yours):
 ```bash
 sudo ufw allow from 192.168.0.0/24 to any port 51827 proto tcp
 ```
@@ -372,9 +389,6 @@ sudo ufw allow from 192.168.0.0/24 to any port 51827 proto tcp
 sudo ufw allow from 192.168.0.0/24 to any port 5353 proto udp
 ```
 - **Tested** by pairing a software HomeKit client with the bridge on a Mac.
-
-## Deploying
-To run Seedplan on a home server behind nginx, at home or on the internet, see [docs/deploying.md](docs/deploying.md).
 
 ## Login
 There is one account: yours. `npm start` and `npm run dev:server` need no login, because they only answer on your own computer. Started any other way, such as the service in [docs/deploying.md](docs/deploying.md), Seedplan always asks for one.
