@@ -2,11 +2,18 @@
 
 > **Putting it on a publicly accessible server?** Seedplan can run irrigation valves, so a deployed copy always asks for a login. Follow [docs/deploying.md](docs/deploying.md), and don't forward a port to it without the HTTPS steps there.
 
-A garden planner built around your own seed inventory. It knows where you are, pulls current weather, forecasts and
-10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you
-**when to start seeds indoors, when to transplant, and when to direct sow**.
+Seedplan is a garden planner built around a simple idea - that you want to plan a garden using the plants that you have, in the precise location where you live. Tell Seedplan where you are and what seeds you have and it researches each specific variety and then tells you when to start them indoors, direct sow them outside or transplant them. You can freely edit each plant profile if you need to, as well. 
+
+You can also layout beds on a garden plan then define what's planted in each bed and, since Seedplan is aware of dates and when plants are typically harvested, it will use that information to show when a bed will become available for the next planting. You can preview how your beds change on an interactive timeline. 
+
+## Location aware
+Once you set a location Seedplan pulls current weather, forecasts and 10 years of history from [Open-Meteo](https://open-meteo.com), looks up growing details for every variety you own, and tells you when to start seeds indoors, when to transplant, and when to direct sow.
+
+If you have Ecowitt sensors and a gateway, Seedplan can pick up the data from those and will both show in its dashboards and use it to refine planting dates. 
 
 ## Quick start
+**Using an AI agent? Point it at [AGENTS.md](https://github.com/rickgregory/seedplan-public/blob/main/AGENTS.md).**
+
 You need [Node.js](https://nodejs.org) 22.13 or later and git.
 
 **On your own computer** (Mac or Linux; on Windows, run `npm install` instead of `./install.sh`):
@@ -27,7 +34,7 @@ cd /srv/seedplan
 ```
 It lists what it will change and asks before it starts; add `--dry-run` to see the list and stop there. More in [docs/deploying.md](docs/deploying.md).
 
-**Something not working?** `./install.sh --check` says what's installed and running, and what to do next. **Using an AI agent?** Point it at [AGENTS.md](AGENTS.md).
+**Something not working?** `./install.sh --check` says what's installed and running, and what to do next. 
 
 ## What's in the app
 | Tab | What it does |
