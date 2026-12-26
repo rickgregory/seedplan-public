@@ -52,7 +52,7 @@ It lists what it will change and asks before it starts; add `--dry-run` to see t
 | **Garden map** | Named canvases the size of your yard (or part of it), where you draw areas, beds, buildings, paths and trees. See *Garden map* below. |
 | **Weather & climate** | Current conditions, 30-day outlook chart, 16-day forecast, frost dates (32°F and 28°F), monthly normals and growing-degree days. |
 | **Grow tent** | Live temperature, humidity and lights-on status for an indoor tent (citrus over winter, seed starting), 24-hour charts, and active alerts. A red banner shows on every page while an alert is active. |
-| **Irrigation** | Watering zones, their rules and modes: tells you when a zone needs water and, if you opt in, runs a timed valve. See [Irrigation](#irrigation-soil-moisture-watering-with-an-ecowitt-valve). |
+| **Irrigation** | Watering zones, their rules and modes: tells you when a zone needs water and, if you opt in and have an Ecowitt irrigation valve, runs a timed valve. See [Irrigation](#irrigation-soil-moisture-watering-with-an-ecowitt-valve). |
 | **Seed inventory** | Your packets with the resolved plant info: seasons to plant, sow method (direct / transplant), days to maturity, fertility, soil-germination and growing temperatures, light. Click a row for quantity, expiration and notes. Add, edit, import and export. |
 | **Plant profiles** | Edit the crop and variety data the planner uses (seasons, days to maturity, temperatures, fertility, light, spacing, watering…). Each profile shows its source (curated / AI / you) and whether it's reviewed. |
 | **Settings** | Location, frost dates, plant-out rules, sensors, alerts, beds, Apple Home, AI provider and login. See [Settings](#settings). |
