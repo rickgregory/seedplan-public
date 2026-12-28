@@ -19,6 +19,39 @@ I named this Seedplan on a whim when it was a private project. This has no affil
 
 • SEEDPLAN by Tree Breeding Australia (treebreeding.com/technology/seedplan) — Forestry and plant breeding software tools used to optimize genetic selection, mating, and seed orchard design.
 
+## Contents
+- [Disclaimer](#disclaimer)
+- [Quick start](#quick-start)
+- [What's in the app](#whats-in-the-app)
+- [Apps in this repository](#apps-in-this-repository)
+- [Setting it up](#setting-it-up)
+- [Settings](#settings)
+- [Garden map](#garden-map)
+- [Frost tonight](#frost-tonight)
+- [How watering works](#how-watering-works)
+  - [Watering needs](#watering-needs)
+  - [Clashes and bed suggestions](#clashes-and-bed-suggestions)
+  - [Water this week](#water-this-week)
+  - [Suggested zone rules](#suggested-zone-rules)
+- [How the weather data works](#how-the-weather-data-works)
+- [How planting windows are chosen](#how-planting-windows-are-chosen)
+- [Plant data](#plant-data)
+- [Adding seeds](#adding-seeds)
+- [Adding seeds from packet photos](#adding-seeds-from-packet-photos)
+- [Grow tent](#grow-tent)
+  - [Phone alerts](#phone-alerts)
+- [Irrigation (soil-moisture watering with an Ecowitt valve)](#irrigation-soil-moisture-watering-with-an-ecowitt-valve)
+- [AI features and choosing the provider](#ai-features-and-choosing-the-provider)
+- [Weather station (Ecowitt)](#weather-station-ecowitt)
+- [Your yard and beds](#your-yard-and-beds)
+- [Gateway monitor](#gateway-monitor)
+- [Grow tent in the Mac menu bar](#grow-tent-in-the-mac-menu-bar)
+- [Apple Home (HomeKit)](#apple-home-homekit)
+- [Login](#login)
+- [Security notes](#security-notes)
+- [Changing the code](#changing-the-code)
+- [License](#license)
+
 ## Quick start
 **Using an AI agent? Point it at [AGENTS.md](https://github.com/rickgregory/seedplan-public/blob/main/AGENTS.md).**
 
@@ -56,6 +89,18 @@ It lists what it will change and asks before it starts; add `--dry-run` to see t
 | **Seed inventory** | Your packets with the resolved plant info: seasons to plant, sow method (direct / transplant), days to maturity, fertility, soil-germination and growing temperatures, light. Click a row for quantity, expiration and notes. Add, edit, import and export. |
 | **Plant profiles** | Edit the crop and variety data the planner uses (seasons, days to maturity, temperatures, fertility, light, spacing, watering…). Each profile shows its source (curated / AI / you) and whether it's reviewed. |
 | **Settings** | Location, frost dates, plant-out rules, sensors, alerts, beds, Apple Home, AI provider and login. See [Settings](#settings). |
+
+## Apps in this repository
+Seedplan is made of four apps, in the [`apps`](apps) folder:
+
+| App | What it does |
+|---|---|
+| [`apps/web`](apps/web) | The main Seedplan site, with all the tabs listed above. Runs in a browser on a computer or phone. |
+| [`apps/server`](apps/server) | The API and database behind the other three. It fetches and caches weather, receives sensor readings, sends phone alerts, runs irrigation, publishes to Apple Home and calls the AI provider. It also handles login. |
+| [`apps/monitor`](apps/monitor) | A small view-only page showing the Ecowitt gateway and its sensors. See [Gateway monitor](#gateway-monitor). |
+| [`apps/tent-mac`](apps/tent-mac) | A Mac menu bar app showing the grow tent's temperature, humidity and VPD. See [Grow tent in the Mac menu bar](#grow-tent-in-the-mac-menu-bar). |
+
+How the code is organized, including the shared `packages/core`, is in [docs/development.md](docs/development.md).
 
 ## Setting it up
 No accounts or API keys are needed for the planner, weather or garden map.
