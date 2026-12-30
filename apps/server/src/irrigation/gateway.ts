@@ -26,23 +26,35 @@ export type ValveInfo = {
   running: boolean | null;
 };
 
-type FetchFn = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal }) =>
+type FetchFn = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal; redirect?: "error" | "follow" | "manual" }) =>
   Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
-/** Only LAN addresses or .local names: this setting must never point the server at the open internet. */
+/** Only RFC 1918 LAN addresses or .local/single-label hostnames: this setting must never point the server at the open internet or loopback/metadata. */
 export function validateGatewayHost(host: string): string {
   const h = host.trim();
   const m = h.match(/^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$/);
   if (!m) throw new Error("Gateway address must be an IP address or hostname (optionally :port).");
   const name = m[1];
+  const lower = name.toLowerCase();
   const ip = name.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (ip) {
-    const [a, b] = [+ip[1], +ip[2]];
-    if ([+ip[1], +ip[2], +ip[3], +ip[4]].some((n) => n > 255)) throw new Error("Not a valid IP address.");
-    const lan = a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a === 127 || (a === 169 && b === 254);
+    const octets = [ip[1], ip[2], ip[3], ip[4]];
+    if (octets.some((o) => o.length > 1 && o.startsWith("0"))) throw new Error("Not a valid IP address.");
+    const nums = octets.map(Number);
+    if (nums.some((n) => n > 255)) throw new Error("Not a valid IP address.");
+    const [a, b] = nums;
+    const lan = a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
     if (!lan) throw new Error("The gateway must be on your local network (192.168.x.x, 10.x.x.x or 172.16–31.x.x).");
-  } else if (!/\.local$/i.test(name) && !/^[A-Za-z0-9-]+$/.test(name)) {
-    throw new Error("Use an IP address on your local network, a single-word hostname, or a .local name.");
+  } else {
+    // Reject numeric/hex/shorthand IPv4 bypasses (e.g. 134744072, 0x08080808, 10.1) and localhost.
+    if (lower === "localhost" || lower === "localhost.local" || /^0x[0-9a-f]+$/i.test(lower) || /^\d+(\.\d+)*$/.test(lower)) {
+      throw new Error("The gateway must be on your local network (192.168.x.x, 10.x.x.x or 172.16–31.x.x).");
+    }
+    const singleLabel = /^[A-Za-z][A-Za-z0-9-]{0,61}[A-Za-z0-9]?$/.test(name) && !name.endsWith("-");
+    const dotLocal = /^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.local$/i.test(name);
+    if (!singleLabel && !dotLocal) {
+      throw new Error("Use an IP address on your local network, a single-word hostname, or a .local name.");
+    }
   }
   if (m[2] && (+m[2] < 1 || +m[2] > 65535)) throw new Error("Invalid port.");
   return h;
@@ -55,6 +67,7 @@ export class GatewayClient {
   private lastCallEnd = 0;
   constructor(private cfg: GatewayConfig, private fetchFn: FetchFn = (u, i) => fetch(u, i), private timeoutMs = 8000, private minGapMs = 350) {
     validateGatewayHost(cfg.host);
+    if (cfg.user && cfg.user.includes(":")) throw new Error("Gateway user must not contain ':'.");
   }
 
   /** One request at a time per gateway, with a small gap, as the gateway is a tiny embedded web server. */
@@ -74,7 +87,7 @@ export class GatewayClient {
     if (body !== undefined) headers["content-type"] = "application/json";
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), this.timeoutMs);
     try {
-      const res = await this.fetchFn(`http://${this.cfg.host}/${path}`, { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal });
+      const res = await this.fetchFn(`http://${this.cfg.host}/${path}`, { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal, redirect: "error" });
       const text = await res.text();
       if (!res.ok) throw new Error(`Gateway answered HTTP ${res.status} for /${path}`);
       return text;

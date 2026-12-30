@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as D from "./db";
 import { buildApp } from "./index";
 import { createStationService, pairStation, saveStationConfig } from "./station";
+import { setSetting } from "./settings";
 import type { WeatherService } from "./weather";
 import { vpdKpa } from "@seedplan/core";
 import {
@@ -229,7 +230,35 @@ describe("phone notifications", () => {
     expect(JSON.stringify(notifyView(getNotify(db)))).not.toContain("my-topic");
     expect(() => saveNotify(db, { ntfyTopic: "no spaces allowed" })).toThrow(/topic/);
     expect(() => saveNotify(db, { ntfyServer: "ftp://x" })).toThrow(/http/);
+    // Link-local, credentials and plain http across the internet are refused; a server at home or on this computer is fine
+    for (const bad of ["http://169.254.169.254", "https://user:pass@ntfy.example", "https://ntfy.example?x=1", "http://ntfy.example"]) {
+      expect(() => saveNotify(db, { ntfyServer: bad }), bad).toThrow();
+    }
+    for (const ok of ["http://localhost:2586", "http://127.0.0.1:2586", "http://ntfy.home.arpa", "http://ntfy.lan", "http://192.168.1.5"]) {
+      expect(saveNotify(db, { ntfyServer: ok }).ntfyServer, ok).toBe(ok);
+    }
+    // the topic is as good as a password, so it doesn't follow to another server
+    saveNotify(db, { provider: "ntfy", ntfyTopic: "my-topic-123" });
+    saveNotify(db, { provider: "ntfy", ntfyServer: "https://ntfy.example" });
+    expect(getNotify(db).ntfyTopic).toBeUndefined();
     expect(notifyView(saveNotify(db, { clear: true })).configured).toBe(false);
+  });
+  it("an unusable saved ntfy server doesn't block switching to Pushover, but can't be used for ntfy", () => {
+    const db = db0(), old = { provider: "ntfy" as const, ntfyServer: "http://ntfy.example", ntfyTopic: "my-topic-123" };
+    setSetting(db, "tentNotify", old);
+    saveNotify(db, { provider: "pushover", ntfyServer: old.ntfyServer, pushoverUser: "u", pushoverToken: "t" }); // as the Settings screen sends it
+    expect(getNotify(db)).toMatchObject({ provider: "pushover", ntfyServer: old.ntfyServer, ntfyTopic: old.ntfyTopic });
+    expect(() => saveNotify(db, { provider: "ntfy" })).toThrow(/https/);
+    saveNotify(db, { provider: "pushover", ntfyServer: "http://169.254.169.254" });
+    expect(getNotify(db).ntfyServer).toBe(old.ntfyServer);                       // a refused address is never stored
+  });
+  it("keeps the topic when the same server is written differently, and allows http on Tailscale", () => {
+    const db = db0();
+    saveNotify(db, { provider: "ntfy", ntfyServer: "https://ntfy.example", ntfyTopic: "my-topic-123" });
+    for (const same of ["https://ntfy.example/", "https://NTFY.example:443/#", "https://ntfy.example?"]) {
+      expect(saveNotify(db, { ntfyServer: same }), same).toMatchObject({ ntfyServer: "https://ntfy.example", ntfyTopic: "my-topic-123" });
+    }
+    expect(saveNotify(db, { ntfyServer: "http://100.100.1.2:8080" })).toMatchObject({ ntfyServer: "http://100.100.1.2:8080", ntfyTopic: undefined });
   });
   it("notifies once per alert, then on recovery; failures retry after a back-off instead of every minute", async () => {
     const db = db0(), clock = { t: T0 }, calls: Call[] = [];
@@ -265,6 +294,15 @@ describe("tent API", () => {
     return { db, clock, tent, st, app: buildApp(db, wx, undefined, st, undefined, tent) };
   };
   const send = (app: ReturnType<typeof buildApp>, method: string, url: string, payload?: unknown) => app.inject({ method: method as "GET", url, payload: payload as object });
+  it("the API says when a server change removed the topic", async () => {
+    const { app } = setup();
+    const save = async (notify: object) => (await app.inject({ method: "PUT", url: "/api/settings/tent", payload: { notify } })).json().ntfyTopicDropped;
+    expect(await save({ provider: "ntfy", ntfyTopic: "my-topic-123" })).toBe(false);
+    expect(await save({ provider: "ntfy", ntfyServer: "https://ntfy.example" })).toBe(true);
+    expect(await save({ provider: "ntfy", ntfyServer: "https://ntfy.example", ntfyTopic: "new-topic" })).toBe(false);
+    expect(await save({ provider: "ntfy", ntfyServer: "https://ntfy2.example", ntfyTopic: "new-topic" })).toBe(false);
+    expect(await save({ clear: true })).toBe(false);
+  });
 
   it("rejects pushed readings until the tent is enabled, and validates them", async () => {
     const { app } = setup();

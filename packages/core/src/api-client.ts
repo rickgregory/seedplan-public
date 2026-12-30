@@ -68,6 +68,8 @@ export type LlmSettings = {
   provider: "anthropic" | "openai-compatible"; model: string; baseUrl?: string; keyEnv: string;
   /** A key (or a keyless local endpoint) is available. The key itself is never sent to the browser. */
   configured: boolean; source: "settings" | "config" | "default"; keySource: "settings" | "env" | null;
+  /** Why the saved provider can't be used, or null. It has to be replaced or reset. */
+  error: string | null;
 };
 export type SettingsView = {
   location: LocationInfo; locationSource: "settings" | "config";
@@ -82,7 +84,10 @@ export type SettingsView = {
   station: StationSettings;
   tent: TentSettings;
   homekit: HomeKitSettings;
+  /** Saving the AI provider removed the saved key, because the provider or endpoint changed. */
   keyDropped?: boolean;
+  /** Saving the tent settings removed the ntfy topic, because the server changed. */
+  ntfyTopicDropped?: boolean;
 };
 export type HomeKitSettings = {
   enabled: boolean; port: number; alerts: boolean; running: boolean; error: string | null; paired: boolean;

@@ -75,36 +75,83 @@ export type ResolvedLlm = {
 
 export function resolveLlm(db: Db, configFile?: string): ResolvedLlm {
   const saved = getSetting<unknown>(db, "llm");
-  const fromConfig = saved === undefined ? configLlm(configFile) : undefined;
+  let fromConfig: unknown;
+  let configCfg: LlmConfig | undefined;
+  try {
+    fromConfig = configLlm(configFile);
+    if (fromConfig !== undefined) configCfg = parseLlmConfig(fromConfig, "config.json");
+  } catch (e) {
+    if (saved === undefined) throw e;
+  }
   const cfg = parseLlmConfig(saved ?? fromConfig, saved !== undefined ? "saved settings" : "config.json");
   const key = getSetting<string>(db, "llmKey");
-  const env = key ? { ...process.env, [cfg.apiKeyEnv]: key } : process.env;
+  // Settings may use the provider's own documented variable. Any other name has to come from config.json, so nobody can have
+  // Seedplan send some unrelated secret in its environment to an address of their choosing.
+  const envAllowed = saved === undefined
+    || cfg.apiKeyEnv === (cfg.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY")
+    || (cfg.provider === "anthropic" && configCfg?.provider === "anthropic" && cfg.apiKeyEnv === configCfg.apiKeyEnv)
+    || (configCfg !== undefined && cfg.provider === configCfg.provider && (cfg.baseUrl ?? "") === (configCfg.baseUrl ?? "") && cfg.apiKeyEnv === configCfg.apiKeyEnv);
+  const envKey = envAllowed ? process.env[cfg.apiKeyEnv] : undefined;
+  const env: NodeJS.ProcessEnv = key ? { [cfg.apiKeyEnv]: key } : envKey ? { [cfg.apiKeyEnv]: envKey } : {};
   return {
     cfg, env,
     source: saved !== undefined ? "settings" : fromConfig !== undefined ? "config" : "default",
-    keySource: key ? "settings" : process.env[cfg.apiKeyEnv] ? "env" : null,
+    keySource: key ? "settings" : envKey ? "env" : null,
   };
 }
 
-export const publicLlm = (r: ResolvedLlm) => ({ ...llmStatus(r.cfg, r.env), source: r.source, keySource: r.keySource });
+/** What was saved or configured, before validation, for showing and replacing a provider that no longer passes it. */
+function rawLlm(db: Db) {
+  const saved = getSetting<unknown>(db, "llm");
+  let raw = saved;
+  if (saved === undefined) try { raw = configLlm(); } catch { /* an unreadable config.json has nothing to show */ }
+  const c = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const str = (k: string) => (typeof c[k] === "string" ? (c[k] as string) : undefined);
+  const provider: LlmConfig["provider"] = c.provider === "openai-compatible" ? "openai-compatible" : "anthropic";
+  return { provider, model: str("model"), baseUrl: str("baseUrl"), apiKeyEnv: str("apiKeyEnv"), saved: saved !== undefined };
+}
+/** An address without any user name, password or query, which could hold a secret. */
+const displayUrl = (raw?: string) => { try { const u = new URL(raw ?? ""); return `${u.protocol}//${u.host}${u.pathname}`; } catch { return undefined; } };
+
+/**
+ * The provider as Settings shows it; the key itself is never included. A provider that isn't valid (saved before an address
+ * rule existed, say) is reported in `error` rather than thrown, so the Settings screen still opens and it can be replaced.
+ */
+export function llmView(db: Db) {
+  try {
+    const r = resolveLlm(db);
+    return { ...llmStatus(r.cfg, r.env), source: r.source, keySource: r.keySource, error: null };
+  } catch (e) {
+    const c = rawLlm(db);
+    return {
+      provider: c.provider, model: c.model ?? "", baseUrl: displayUrl(c.baseUrl), keyEnv: c.apiKeyEnv ?? (c.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"),
+      configured: false, source: c.saved ? ("settings" as const) : ("config" as const),
+      keySource: getSetting<string>(db, "llmKey") ? ("settings" as const) : null,
+      error: e instanceof Error ? e.message : String(e),
+    };
+  }
+}
 
 /**
  * Save provider settings. A saved key is dropped if the provider or endpoint changes without a new key,
  * so a key can never silently be sent somewhere the user didn't enter it for.
  */
 export function saveLlm(db: Db, body: { provider?: unknown; model?: unknown; baseUrl?: unknown; apiKeyEnv?: unknown; apiKey?: unknown; clearKey?: unknown }) {
-  const before = resolveLlm(db);
+  // The provider being replaced may itself be invalid; its raw address then has to match exactly for the key to be kept.
+  let before: Pick<LlmConfig, "provider" | "baseUrl">;
+  try { before = resolveLlm(db).cfg; } catch { before = rawLlm(db); }
+  const hadKey = !!getSetting<string>(db, "llmKey");
   const pick = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
-  const provider = pick(body.provider) ?? before.cfg.provider;
+  const provider = pick(body.provider) ?? before.provider;
   const cfg = parseLlmConfig({
     provider, model: pick(body.model), apiKeyEnv: pick(body.apiKeyEnv),
     ...(provider === "openai-compatible" ? { baseUrl: pick(body.baseUrl) } : {}),
   }, "settings");
   setSetting(db, "llm", { provider: cfg.provider, model: cfg.model, apiKeyEnv: cfg.apiKeyEnv, ...(cfg.baseUrl ? { baseUrl: cfg.baseUrl } : {}) });
   const newKey = pick(body.apiKey);
-  const moved = before.cfg.provider !== cfg.provider || (before.cfg.baseUrl ?? "") !== (cfg.baseUrl ?? "");
+  const moved = before.provider !== cfg.provider || (before.baseUrl ?? "") !== (cfg.baseUrl ?? "");
   if (newKey) setSetting(db, "llmKey", newKey);
   else if (body.clearKey === true || moved) deleteSetting(db, "llmKey");
-  return { keyDropped: !newKey && moved && before.keySource === "settings" };
+  return { keyDropped: !newKey && moved && hadKey };
 }
 export function resetLlm(db: Db) { deleteSetting(db, "llm"); deleteSetting(db, "llmKey"); }

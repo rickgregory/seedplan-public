@@ -21,6 +21,15 @@ describe("llm config", () => {
     const c = parseLlmConfig({ provider: "openai-compatible", baseUrl: "http://localhost:11434/v1/", model: "llama3.1" });
     expect(c).toMatchObject({ baseUrl: "http://localhost:11434/v1", apiKeyEnv: "OPENAI_API_KEY" });
   });
+  it("allows plain http only on the home network or Tailscale", () => {
+    const url = (baseUrl: string) => parseLlmConfig({ provider: "openai-compatible", baseUrl, model: "m" }).baseUrl;
+    for (const ok of ["http://127.0.0.1:1234/v1", "http://192.168.1.5/v1", "http://100.100.1.2:11434/v1", "http://box.tail1234.ts.net/v1", "http://ollama.lan/v1", "http://ollama.local/v1", "http://ollama.home.arpa/v1", "http://ollama.internal/v1", "http://ollama.home/v1", "http://homeserver:11434/v1", "http://[fd7a:115c:a1e0::1]:11434/v1"]) expect(url(ok), ok).toBe(ok);
+    for (const bad of ["http://api.example.com/v1", "http://100.63.0.1/v1", "http://100.128.0.1/v1", "http://172.32.0.1/v1", "http://ts.net.example.com/v1", "http://home.arpa.example.com/v1", "http://[2001:db8::1]/v1"]) expect(() => url(bad), bad).toThrow(/https/);
+    for (const bad of ["http://169.254.169.254/v1", "http://2852039166/v1", "https://0.0.0.0/v1", "http://[fe80::1]/v1", "http://[::ffff:127.0.0.1]/v1", "http://[fd00:ec2::254]/v1", "http://metadata.google.internal/v1"]) expect(() => url(bad), bad).toThrow(/disallowed/);
+  });
+  it("drops a bare ? or # from the endpoint, which would swallow the path added to it", () => {
+    for (const tail of ["#", "?", "/?", "/#"]) expect(parseLlmConfig({ provider: "openai-compatible", baseUrl: `https://api.example.com/v1${tail}`, model: "m" }).baseUrl).toBe("https://api.example.com/v1");
+  });
   it("rejects bad config with actionable messages", () => {
     expect(() => parseLlmConfig({ provider: "bard" })).toThrow(/provider/);
     expect(() => parseLlmConfig({ provider: "openai-compatible", model: "x" })).toThrow(/baseUrl/);
@@ -34,14 +43,15 @@ describe("llm config", () => {
     expect(s.configured).toBe(true);
     expect(JSON.stringify(s)).not.toContain("sk-secret");
     expect(llmStatus(parseLlmConfig({ provider: "openai-compatible", baseUrl: "http://localhost:11434/v1", model: "m" }), {}).configured).toBe(true);
+    expect(llmStatus(parseLlmConfig({ provider: "openai-compatible", baseUrl: "https://localhost.evil.example/v1", model: "m" }), {}).configured).toBe(false);
     expect(llmStatus(parseLlmConfig({ provider: "openai-compatible", baseUrl: "https://api.example.com/v1", model: "m" }), {}).configured).toBe(false);
   });
 });
 
 describe("openai-compatible completion", () => {
-  type Call = { url: string; headers: Record<string, string>; body: { model: string; messages: { content: string }[] } };
-  const fake = (calls: Call[], content = "hello", status = 200) => async (url: string, init: { headers: Record<string, string>; body: string }) => {
-    calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+  type Call = { url: string; headers: Record<string, string>; body: { model: string; messages: { content: string }[] }; redirect?: string; signal?: AbortSignal };
+  const fake = (calls: Call[], content = "hello", status = 200) => async (url: string, init: { headers: Record<string, string>; body: string; redirect?: string; signal?: AbortSignal }) => {
+    calls.push({ url, headers: init.headers, body: JSON.parse(init.body), redirect: init.redirect, signal: init.signal });
     return { ok: status === 200, status, json: async () => ({ choices: [{ message: { content } }] }), text: async () => "boom" };
   };
   it("posts to /chat/completions with bearer auth from the named env var", async () => {
@@ -50,6 +60,8 @@ describe("openai-compatible completion", () => {
     expect(await makeComplete(cfg, { HERMES_KEY: "k123" }, fake(calls))("hi")).toBe("hello");
     expect(calls[0].url).toBe("https://hermes.example/v1/chat/completions");
     expect(calls[0].headers.authorization).toBe("Bearer k123");
+    expect(calls[0].redirect).toBe("error");
+    expect(calls[0].signal).toBeInstanceOf(AbortSignal);
     expect(calls[0].body).toMatchObject({ model: "hermes-3", messages: [{ content: "hi" }] });
   });
   it("sends no auth header for a local server without a key", async () => {
@@ -57,6 +69,14 @@ describe("openai-compatible completion", () => {
     const cfg = parseLlmConfig({ provider: "openai-compatible", baseUrl: "http://localhost:11434/v1", model: "llama3.1" });
     await makeComplete(cfg, {}, fake(calls))("hi");
     expect(calls[0].headers.authorization).toBeUndefined();
+  });
+  it("explains a timeout in plain words", async () => {
+    const cfg = parseLlmConfig({ provider: "openai-compatible", baseUrl: "http://localhost:11434/v1", model: "m" });
+    await expect(makeComplete(cfg, {}, async () => { throw new DOMException("The operation was aborted due to timeout", "TimeoutError"); })("x")).rejects.toThrow("http://localhost:11434/v1 didn't answer within 3 minutes");
+  });
+  it("points to Settings, not just .env, when a key is missing", async () => {
+    const cfg = parseLlmConfig({ provider: "openai-compatible", baseUrl: "https://hermes.example/v1", model: "m" });
+    await expect(makeComplete(cfg, {}, fake([]))("x")).rejects.toThrow(/^No API key: save one under Settings/);
   });
   it("explains a missing key and surfaces HTTP errors", async () => {
     const remote = parseLlmConfig({ provider: "openai-compatible", baseUrl: "https://hermes.example/v1", model: "m", apiKeyEnv: "HERMES_KEY" });

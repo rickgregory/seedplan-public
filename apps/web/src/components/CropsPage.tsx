@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { blankFields, familyFromLatin } from "@seedplan/core";
+import { blankFields, familyFromLatin, safeHref } from "@seedplan/core";
 import type { CropProfile, VarietyProfile } from "@seedplan/core";
 import { api } from "../api";
 import { discardUnsaved, hasUnsaved, useCompanions, useCrops, useDraft, useUnsaved, useVarieties } from "../hooks";
@@ -163,7 +163,7 @@ function CropEditor({ crop, msg, setMsg, run }: { crop: CropProfile; msg: Msg | 
         <input value={draft.family ?? ""} maxLength={60} placeholder={familyFromLatin(draft.latin) ? `${familyFromLatin(draft.latin)} (from the Latin name)` : "unknown"}
           onChange={(e) => setDraft({ ...draft, family: e.target.value || undefined })} /></label>
       </Fold>
-      {draft.refs.length > 0 && <Fold title="References" gist={String(draft.refs.length)}>{draft.refs.map((r) => <div key={r}><a className="standalone" href={r} target="_blank" rel="noreferrer">{r}</a></div>)}</Fold>}
+      {draft.refs.length > 0 && <Fold title="References" gist={String(draft.refs.length)}>{draft.refs.map((r) => { const href = safeHref(r); return <div key={r}>{href ? <a className="standalone" href={href} target="_blank" rel="noreferrer">{r}</a> : r}</div>; })}</Fold>}
       <div className="actions">
         <Status msg={msg} />
         <span style={{ flex: 1 }} />
@@ -193,7 +193,7 @@ function VarietyEditor({ v, run }: { v: VarietyProfile; run: Run }) {
       <label className="f" style={{ marginTop: 8 }}>Overrides (JSON; any crop profile field — e.g. daysToMaturity, germSoilTemp, seasons)
         <textarea style={{ minHeight: 110, fontFamily: "monospace" }} value={draft.json} onChange={(e) => setDraft({ ...draft, json: e.target.value })} /></label>
       <label className="f" style={{ marginTop: 8 }}>Notes<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></label>
-      {v.refs.map((r) => <div key={r}><a className="standalone" href={r} target="_blank" rel="noreferrer">{r}</a></div>)}
+      {v.refs.map((r) => { const href = safeHref(r); return <div key={r}>{href ? <a className="standalone" href={href} target="_blank" rel="noreferrer">{r}</a> : r}</div>; })}
       <div className="actions"><Status msg={msg} />{!dirty && !v.reviewed ? <button className="btn" onClick={() => run(() => api.reviewVariety(v.id), "Marked reviewed.")}>Mark reviewed</button>
         : <button className="btn" disabled={!dirty} onClick={save}>Save variety</button>}</div>
       </div>

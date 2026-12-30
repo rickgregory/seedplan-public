@@ -99,7 +99,7 @@ systemctl --user daemon-reload && systemctl --user restart seedplan-api.service
 - [ ] The server's own updates, nginx and Node install themselves or are on your calendar, and you update Seedplan now and then.
 - [ ] Backups are kept somewhere other than the server. They hold any API keys saved in Settings and your Apple Home pairing keys, so keep them private.
 
-**Another proxy (Caddy, Traefik, a tunnel)** works if it runs on the same computer as Seedplan and passes on the original `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. Seedplan only believes those headers from its own computer, and refuses sign-ins without them.
+**Another proxy (Caddy, Traefik, a tunnel)** works if it runs on the same computer as Seedplan and passes on the original `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. Seedplan only believes those headers from its own computer, and refuses sign-ins without them. Let it wait several minutes for an answer, since AI lookups can take that long.
 
 **"Seedplan needs HTTPS when it's reached from outside your home network"**, while you're at home, means your browser reached the server at a public address, often a public IPv6 one. Use the `https://` address, or the server's local name or IPv4 address.
 
@@ -127,11 +127,11 @@ sudo nginx -t && sudo systemctl reload nginx
 If `nginx -t` reports a problem, copy the backup back; the running server is unchanged until a reload succeeds.
 
 ## Environment variables
-None are needed on your own computer. Set them in the shell or the service file. API keys can also go in a file named `.env` in the repo root, one `NAME=value` per line (git ignores it).
+None are needed on your own computer. Set them in the shell or the service file. API keys can also go in a file named `.env` in the repo root, one `NAME=value` per line (git ignores it). Keep that file private: `chmod 600 .env`.
 
 | Variable | What it does |
 |---|---|
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Key for the AI provider, if you'd rather not save it in Settings |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Key for the AI provider, if you'd rather not save it in Settings. A variable with another name is read only if `config.json` names it (see [AI features](../README.md#ai-features-and-choosing-the-provider)) |
 | `SEEDPLAN_ALLOWED_HOSTS` | Names and addresses people use to reach a deployed Seedplan, separated by commas. Include the port only if it's part of the address, as in `your-server.local:8080`. Any other name gets a 403 |
 | `SEEDPLAN_DB` | Use a different database file. Change the path in the backup command under [Updating](#updating) to match |
 | `SEEDPLAN_HOMEKIT_DIR` | Keep the Apple Home pairing keys in a different folder, normally `apps/server/data/homekit`. Change it in the backup command too |
@@ -142,11 +142,16 @@ None are needed on your own computer. Set them in the shell or the service file.
 ## Updating
 **Coming from a version without a login?** After the update everyone is locked out until you run `npm run password` on the server. The Mac app and `npm run packets` then need an access token from **Settings → Login**. Install the new nginx snippet as well.
 
+**Settings an update can affect:**
+- An AI provider or ntfy server at a plain `http://` address outside your home network is no longer used until you change it to `https://`. **Settings** says so for the AI provider.
+- An API key in a variable named only under **Settings → AI provider → Advanced** is no longer read. Use `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, or name the variable in `config.json`.
+- If AI lookups stop after a minute with a 504 error, install the [nginx snippet](#how-it-fits-together) again. It now waits up to 10 minutes.
+
 On the server:
 ```bash
 cd /srv/seedplan
 # 1. back up the database (safe while the service is running) and any Apple Home pairing keys
-mkdir -p ~/backups
+mkdir -p ~/backups && chmod 700 ~/backups   # private: backups hold API keys and pairing keys
 node -e "const {DatabaseSync}=require('node:sqlite'); new DatabaseSync('apps/server/data/seedplan.db').exec(\"VACUUM INTO '$HOME/backups/seedplan-$(date +%Y%m%d-%H%M%S).db'\")"
 if [ -d apps/server/data/homekit ]; then cp -a apps/server/data/homekit ~/backups/homekit-$(date +%Y%m%d-%H%M%S); fi
 # 2. get the code

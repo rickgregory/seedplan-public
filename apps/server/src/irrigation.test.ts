@@ -17,19 +17,24 @@ const fakeFetch = (log: Req[], reply: (r: Req) => { status?: number; body: strin
 };
 
 describe("gateway host validation", () => {
-  it("accepts LAN addresses and .local names, rejects the open internet", () => {
+  it("accepts LAN addresses and .local names, rejects the open internet and bypass forms", () => {
     for (const ok of ["192.168.0.50", "10.1.2.3", "172.16.0.9", "172.31.255.1", "192.168.0.50:80", "gw3000.local", "gw3000"]) expect(validateGatewayHost(ok), ok).toBe(ok);
-    for (const bad of ["8.8.8.8", "172.32.0.1", "example.com", "http://192.168.0.5", "192.168.0.5/evil", "300.1.1.1", "192.168.0.5:99999", ""]) expect(() => validateGatewayHost(bad), bad).toThrow();
+    for (const bad of [
+      "8.8.8.8", "172.32.0.1", "example.com", "http://192.168.0.5", "192.168.0.5/evil", "300.1.1.1", "192.168.0.5:99999", "",
+      "127.0.0.1", "169.254.169.254", "localhost", "localhost.local", "134744072", "0x08080808", "010.0.0.1", "192.168.010.1", "10.1",
+    ]) expect(() => validateGatewayHost(bad), bad).toThrow();
   });
 });
 
 describe("GatewayClient request shapes", () => {
-  it("starts a TIMED run in minutes (val_type 1), never 'always on'", async () => {
-    const reqs: Req[] = []; const gw = new GatewayClient({ host: "192.168.0.50" }, fakeFetch(reqs), 2000, 0);
+  it("starts a TIMED run in minutes (val_type 1), never 'always on', and disables redirects", async () => {
+    const reqs: (Req & { redirect?: string })[] = []; const gw = new GatewayClient({ host: "192.168.0.50" }, fakeFetch(reqs), 2000, 0);
     await gw.run(3, 1, 25);
     expect(reqs[0].url).toBe("http://192.168.0.50/parse_quick_cmd_iot");
     expect(reqs[0].method).toBe("POST");
+    expect(reqs[0].redirect).toBe("error");
     expect(JSON.parse(reqs[0].body!)).toEqual({ command: [{ always_on: 0, val_type: 1, val: 25, cmd: "quick_run", id: 3, model: 1 }] });
+    expect(() => new GatewayClient({ host: "192.168.0.50", user: "bad:user", password: "p" }, fakeFetch([]), 2000, 0)).toThrow(/:/);
   });
   it("refuses nonsense run lengths before sending anything", async () => {
     const reqs: Req[] = []; const gw = new GatewayClient({ host: "192.168.0.50" }, fakeFetch(reqs), 2000, 0);

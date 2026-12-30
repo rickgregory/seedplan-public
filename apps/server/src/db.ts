@@ -11,6 +11,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.resolve(here, "../data");
 
 export function openDb(file = process.env.SEEDPLAN_DB || path.join(DATA_DIR, "seedplan.db")) {
+  // Holds API keys and sessions, so other accounts on this computer mustn't read it. SQLite gives its -wal and -shm files the same mode.
+  if (file !== ":memory:") try { fs.closeSync(fs.openSync(file, "a", 0o600)); } catch { /* SQLite reports what's wrong */ }
   const db = new DatabaseSync(file);
   // Shape classes start with a few defaults, once: ones deleted later stay deleted.
   const newClasses = !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'shape_classes'").get();
@@ -53,6 +55,11 @@ export function openDb(file = process.env.SEEDPLAN_DB || path.join(DATA_DIR, "se
   if (newClasses) {
     const add = db.prepare("INSERT OR IGNORE INTO shape_classes (id, name, kind, fill, stroke) VALUES (?, ?, ?, ?, ?)");
     for (const c of DEFAULT_SHAPE_CLASSES) add.run(c.id, c.name, c.kind, c.fill, c.stroke);
+  }
+  if (file !== ":memory:") {
+    for (const p of [file, `${file}-wal`, `${file}-shm`]) {
+      try { if (fs.existsSync(p)) fs.chmodSync(p, 0o600); } catch { /* ignore on filesystems without POSIX modes */ }
+    }
   }
   return db;
 }
