@@ -257,10 +257,11 @@ function LlmCard({ s, onSaved }: { s: LlmSettings; onSaved: () => Promise<boolea
           <input type="password" autoComplete="off" value={apiKey} onChange={(e) => setApiKey(e.target.value)}
             placeholder={s.keySource === "settings" ? "•••••••• saved — type to replace" : "paste key"} /></label>
       </div>
+      {s.error && <p className="warn" style={{ margin: "8px 0 0" }}>This provider can't be used until it is corrected and saved, or reset: {s.error}</p>}
       <p style={{ margin: "8px 0 0" }}>{keyLine}</p>
       <details style={{ marginTop: 8 }}>
         <summary className="mute">Advanced</summary>
-        <label className="f" style={{ maxWidth: 320, marginTop: 8 }}>Environment variable to read the key from (if none is saved)
+        <label className="f" style={{ maxWidth: 320, marginTop: 8 }}>Environment variable for the key, when none is saved (a name of your own also has to be in config.json)
           <input value={keyEnv} onChange={(e) => set({ keyEnv: e.target.value })} /></label>
       </details>
       <p className="mute" style={{ marginBottom: 0 }}>The key is stored in this app's local database and is never shown again or sent to the browser. If you change the provider or endpoint, the saved key is removed so it can't be sent to a new address by accident.</p>
@@ -384,9 +385,10 @@ function TentCard({ s, onSaved }: { s: TentSettings; onSaved: () => Promise<bool
     try { const r = await fn(); if ((await onSaved()) && saved) adopt(); setTopic(""); setPUser(""); setPToken(""); setMsg({ text: r.text, bad: !r.ok }); }
     catch (e) { setMsg({ text: e instanceof Error ? e.message : String(e), bad: true }); }
   }
-  const save = () => run(async () => { await api.saveTent(body()); return { ok: true, text: "Saved." }; }, true);
+  const TOPIC_DROPPED = "The saved ntfy topic was removed because the server changed — enter it again.";
+  const save = () => run(async () => { const r = await api.saveTent(body()); return { ok: true, text: r.ntfyTopicDropped ? `Saved. ${TOPIC_DROPPED}` : "Saved." }; }, true);
   const test = () => run(async () => {
-    await api.saveTent(body());
+    if ((await api.saveTent(body())).ntfyTopicDropped) return { ok: false, text: `Saved, but no test was sent. ${TOPIC_DROPPED}` };
     const r = await api.testTent();
     return r.ok ? { ok: true, text: "Test alert sent — check your phone." } : { ok: false, text: `Test failed: ${r.error}` };
   }, true);

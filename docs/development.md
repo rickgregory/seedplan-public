@@ -8,7 +8,12 @@ How the code is organized, for anyone changing it. To install and use Seedplan, 
 - `apps/monitor` – the small view-only gateway monitor page (see [Gateway monitor](../README.md#gateway-monitor)).
 - `apps/tent-mac` – the Mac app that shows the grow tent in the menu bar (see [Grow tent in the Mac menu bar](../README.md#grow-tent-in-the-mac-menu-bar)). Swift, built with its own script, not part of the npm workspace.
 - `apps/web` – Vite + React UI (light green-and-gold theme; palette variables in `packages/core/theme.css`, shared with the gateway monitor). Logic is in hooks; components only render.
-- `config.json` – the starting location (Seattle), used until one is saved in Settings. It can also hold frost dates and the AI provider, never API keys. Anything saved in Settings takes precedence.
+- `config.json` – the starting location (Seattle), used until one is saved in Settings. It can also hold frost dates and the AI provider, never API keys. Anything saved in Settings takes precedence. To read the AI key from a variable other than `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, set `llm.apiKeyEnv` here.
+
+## Security rules to keep
+- **Changes from other sites:** with a login, `protect()` in `apps/server/src/auth.ts` requires the page's own origin. Without one, `crossSite()` there accepts changes only from ports 5173 and 5174 on this computer or from programs that send no `Origin`. So both dev servers use fixed ports, and no `GET` route may change anything.
+- **Outgoing addresses** typed in Settings are checked with `apps/server/src/hosts.ts` (AI provider, ntfy) or `validateGatewayHost` (the gateway), and those requests don't follow redirects.
+- **References:** use `StoredLink` in schemas, so an old profile with a bad link still loads, `badLinks` when saving one, and `safeHref` when showing a link.
 
 ## Commands
 - `npm run dev:server` and `npm run dev:web` – the two halves of `npm start`, in separate terminals. The server restarts when its code changes.

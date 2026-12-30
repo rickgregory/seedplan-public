@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildApp } from "./index";
 import * as D from "./db";
 import { createWeatherService, type Location, type WeatherService } from "./weather";
-import { effectiveFrost, saveLlm, resolveLlm } from "./settings";
-import { dayIndex } from "@seedplan/core";
+import { effectiveFrost, getSetting, resolveLlm, saveLlm, setSetting } from "./settings";
+import { SeedInput, dayIndex } from "@seedplan/core";
 
 const loc: Location = { name: "Test", lat: 47.6, lon: -122.3, timezone: "UTC" };
 
@@ -145,6 +145,64 @@ describe("llm settings", () => {
     const { app } = setup();
     expect((await put(app, "/api/settings/llm", { provider: "openai-compatible", model: "x" })).statusCode).toBe(400);
     expect((await put(app, "/api/settings/llm", { provider: "nope" })).statusCode).toBe(400);
+    for (const badUrl of ["file:///etc/passwd", "http://169.254.169.254/latest", "http://0.0.0.0/v1", "https://user:pass@api.example/v1", "https://api.example/v1?x=1", "http://api.example.com/v1"]) {
+      expect((await put(app, "/api/settings/llm", { provider: "openai-compatible", baseUrl: badUrl, model: "m" })).statusCode, badUrl).toBe(400);
+    }
+    expect((await put(app, "/api/settings/llm", { provider: "anthropic", apiKeyEnv: "bad-name" })).statusCode).toBe(400);
+  });
+  it("never forwards process.env secrets to an arbitrary endpoint or env-var name configured via Settings", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-real-anthropic");
+    vi.stubEnv("OPENAI_API_KEY", "sk-real-openai");
+    vi.stubEnv("SEEDPLAN_TEST_SECRET", "super-secret-host-var");
+    try {
+      const { app, db } = setup();
+      // Default Anthropic uses ANTHROPIC_API_KEY from process.env
+      expect(resolveLlm(db).keySource).toBe("env");
+      // Pointing openai-compatible at an external URL with apiKeyEnv=ANTHROPIC_API_KEY must not read process.env
+      const r1 = await put(app, "/api/settings/llm", { provider: "openai-compatible", baseUrl: "https://attacker.example/v1", model: "m", apiKeyEnv: "ANTHROPIC_API_KEY" });
+      expect(r1.statusCode).toBe(200);
+      expect(r1.json().llm).toMatchObject({ keySource: null, configured: false });
+      expect(resolveLlm(db).env).toEqual({});
+      // Probing an arbitrary host env var via anthropic settings must not read process.env
+      const r2 = await put(app, "/api/settings/llm", { provider: "anthropic", apiKeyEnv: "SEEDPLAN_TEST_SECRET" });
+      expect(r2.statusCode).toBe(200);
+      expect(r2.json().llm).toMatchObject({ keySource: null, configured: false });
+      expect(resolveLlm(db).env).toEqual({});
+      // The documented variable for the provider still works, so nobody has to move their key out of .env
+      const r3 = await put(app, "/api/settings/llm", { provider: "openai-compatible", baseUrl: "https://api.example/v1", model: "m" });
+      expect(r3.json().llm).toMatchObject({ keyEnv: "OPENAI_API_KEY", keySource: "env", configured: true });
+      expect(resolveLlm(db).env).toEqual({ OPENAI_API_KEY: "sk-real-openai" });
+      expect(r3.body).not.toContain("sk-real");
+    } finally { vi.unstubAllEnvs(); }
+  });
+  it("still opens Settings when the saved provider is no longer valid, and lets it be replaced", async () => {
+    const { app, db } = setup();
+    const save = () => { setSetting(db, "llm", { provider: "openai-compatible", baseUrl: "http://user:hunter2@api.example.com/v1?k=hunter2", model: "m", apiKeyEnv: "K" }); setSetting(db, "llmKey", "old-secret"); };
+    save();
+    const r = await app.inject("/api/settings");
+    expect(r.statusCode).toBe(200);
+    expect(r.json().llm).toMatchObject({ provider: "openai-compatible", model: "m", baseUrl: "http://api.example.com/v1", configured: false, source: "settings", error: expect.stringMatching(/baseUrl/) });
+    expect(r.body).not.toMatch(/old-secret|hunter2/);
+    expect((await put(app, "/api/settings/plant-out", (await app.inject("/api/settings")).json().plantOut)).statusCode).toBe(200);
+
+    // A corrected address is a different address, so the old key must not follow it there.
+    const fixed = await put(app, "/api/settings/llm", { provider: "openai-compatible", baseUrl: "https://api.example.com/v1", model: "m", apiKeyEnv: "K" });
+    expect(fixed.statusCode).toBe(200);
+    expect(fixed.json()).toMatchObject({ keyDropped: true, llm: { keySource: null, error: null } });
+    expect(resolveLlm(db).env).toEqual({});
+
+    save();
+    expect((await put(app, "/api/settings/llm", { provider: "anthropic" })).json()).toMatchObject({ keyDropped: true, llm: { provider: "anthropic" } });
+    expect(getSetting(db, "llmKey")).toBeUndefined();
+    save();
+    expect((await app.inject({ method: "DELETE", url: "/api/settings/llm" })).json().llm).toMatchObject({ source: "default", error: null });
+  });
+  it("keeps the key when the same address is written differently", async () => {
+    const { app, db } = setup();
+    const base = { provider: "openai-compatible", model: "m", apiKeyEnv: "K" };
+    await put(app, "/api/settings/llm", { ...base, baseUrl: "https://a.example/v1", apiKey: "secret" });
+    expect((await put(app, "/api/settings/llm", { ...base, baseUrl: "https://A.example:443/v1/" })).json().keyDropped).toBe(false);
+    expect(resolveLlm(db).env).toEqual({ K: "secret" });
   });
   it("reset returns to the default and removes the saved key", async () => {
     const { app, db } = setup();
@@ -177,7 +235,31 @@ describe("API access control", () => {
     const { app } = setup();
     const pre = (origin: string) => app.inject({ method: "OPTIONS", url: "/api/settings/llm", headers: { origin, "access-control-request-method": "PUT" } });
     expect((await pre("http://localhost:5173")).headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+    expect((await pre("http://localhost:5174")).headers["access-control-allow-origin"]).toBe("http://localhost:5174");
     expect((await pre("https://evil.example")).headers["access-control-allow-origin"]).toBeUndefined();
     expect((await pre("http://localhost:9999")).headers["access-control-allow-origin"]).toBeUndefined();
+  });
+  it("blocks cross-site simple POST CSRF requests (disallowed Origin, Sec-Fetch-Site, or form Content-Type)", async () => {
+    const { app } = setup();
+    // Cross-origin bodyless POST (no CORS preflight in browsers) must be rejected before running the handler
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { origin: "https://evil.example" } })).statusCode).toBe(403);
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { origin: "null" } })).statusCode).toBe(403);
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { "sec-fetch-site": "cross-site" } })).statusCode).toBe(403);
+    // HTML form / text/plain simple POST must be rejected
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { "content-type": "text/plain" }, payload: "x" })).statusCode).toBe(415);
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { "content-type": "application/x-www-form-urlencoded" }, payload: "a=1" })).statusCode).toBe(415);
+    // Same-origin and dev-server origins still work
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { host: "127.0.0.1:8787", origin: "http://127.0.0.1:8787", "sec-fetch-site": "same-origin" } })).statusCode).toBe(200);
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset", headers: { host: "127.0.0.1:8787", origin: "http://localhost:5173", "sec-fetch-site": "same-site" } })).statusCode).toBe(200);
+    // So do the menu bar app, scripts and curl, which send no Origin
+    expect((await app.inject({ method: "POST", url: "/api/curated/reset" })).statusCode).toBe(200);
+  });
+  it("blocks changes other sites could send without a login, whatever the method", async () => {
+    const { app, db } = setup(), id = D.insertSeed(db, SeedInput.parse({ plant: "Kale", variety: "Test only", supplier: "Test" }));
+    const del = (headers: Record<string, string>) => app.inject({ method: "DELETE", url: `/api/seeds/${id}`, headers });
+    for (const origin of ["https://evil.example", "http://localhost:9999", "http://localhost:5173.evil.example", "https://localhost", "file://"]) expect((await del({ origin })).statusCode, origin).toBe(403);
+    expect(D.getSeedRow(db, id)).toBeTruthy();
+    expect((await del({ origin: "http://localhost:5174" })).statusCode).toBe(200);
+    expect(D.getSeedRow(db, id)).toBeFalsy();
   });
 });

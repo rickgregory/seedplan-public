@@ -269,8 +269,10 @@ export function createIrrigationService(db: Db, deps: {
     saveGateway(input: { host: string; user?: string; password?: string; clearPassword?: boolean }) {
       const c = load();
       const host = validateGatewayHost(input.host);
+      const user = input.user?.trim() || undefined;
+      if (user?.includes(":")) throw new Error("Gateway user must not contain ':'.");
       const keepPw = c.gateway?.host === host && !input.clearPassword && !input.password ? c.gateway?.password : undefined; // a new host never inherits the old password
-      patch({ gateway: { host, user: input.user?.trim() || undefined, password: input.password || keepPw } });
+      patch({ gateway: { host, user, password: input.password || keepPw } });
       log("info", `Gateway set to ${host}.`);
     },
     saveZone(input: unknown) {

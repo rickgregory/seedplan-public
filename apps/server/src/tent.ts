@@ -1,5 +1,6 @@
 import { VPD_STAGES, isVpdStage, vpdKpa, type VpdStage } from "@seedplan/core";
 import type { Db } from "./db";
+import { isBlockedHost, isLoopbackHost, isPrivateHost } from "./hosts";
 import { fieldNames } from "./sensor-names";
 import { deleteSetting, getSetting, setSetting } from "./settings";
 
@@ -101,28 +102,47 @@ export const notifyView = (n: NotifyConfig) => ({
   configured: n.provider === "ntfy" ? !!n.ntfyTopic : n.provider === "pushover" ? !!(n.pushoverUser && n.pushoverToken) : false,
 });
 
+/** Rebuilt from its parts, so a bare trailing "?" or "#" can't swallow the topic added to the end. */
+const ntfyBase = (u: URL) => `${u.origin}${u.pathname}`.replace(/\/+$/, "");
+function validateNtfyServer(raw: string): string {
+  let u: URL;
+  try { u = new URL(raw); } catch { throw new Error("ntfyServer must be an http(s) URL"); }
+  if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("ntfyServer must be an http(s) URL");
+  if (u.username || u.password) throw new Error("ntfyServer must not include credentials");
+  if (u.search || u.hash) throw new Error("ntfyServer must not include a query string or fragment");
+  if (isBlockedHost(u.hostname)) throw new Error("ntfyServer cannot point to a link-local address");
+  if (u.protocol === "http:" && !isLoopbackHost(u.hostname) && !isPrivateHost(u.hostname)) throw new Error("Remote ntfyServer must use https://");
+  return ntfyBase(u);
+}
+
 /** Secrets (topic, Pushover keys) are write-only: leave a field blank to keep what's saved, or `clear` to remove everything. */
 export function saveNotify(db: Db, body: Record<string, unknown>): NotifyConfig {
   if (body.clear === true) { deleteSetting(db, "tentNotify"); return {}; }
   const cur = getNotify(db), s = (k: string) => (typeof body[k] === "string" && (body[k] as string).trim() ? (body[k] as string).trim() : undefined);
   const provider = body.provider === undefined ? cur.provider : body.provider === null || body.provider === "" ? undefined : String(body.provider);
   if (provider !== undefined && provider !== "ntfy" && provider !== "pushover") throw new Error('provider must be "ntfy" or "pushover"');
-  const server = (s("ntfyServer") ?? cur.ntfyServer ?? "https://ntfy.sh").replace(/\/+$/, "");
-  try { const u = new URL(server); if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error(); } catch { throw new Error("ntfyServer must be an http(s) URL"); }
-  const topic = s("ntfyTopic") ?? cur.ntfyTopic;
+  const curServer = cur.ntfyServer ?? "https://ntfy.sh";
+  let server = curServer;
+  // Settings always sends the server, so an unusable one must not get in the way of switching to Pushover; it is refused when ntfy is chosen.
+  try { server = validateNtfyServer(s("ntfyServer") ?? curServer); } catch (e) { if (provider === "ntfy") throw e; }
+  let same = server === curServer;
+  try { same ||= server === ntfyBase(new URL(curServer)); } catch { /* the saved server isn't a URL */ }
+  const moved = !same; // the topic is a secret, so it never follows to another server
+  const topic = s("ntfyTopic") ?? (moved ? undefined : cur.ntfyTopic);
   if (topic && !/^[A-Za-z0-9_-]{3,64}$/.test(topic)) throw new Error("ntfy topic: 3–64 letters, digits, _ or -");
   const next: NotifyConfig = { provider, ntfyServer: server, ntfyTopic: topic, pushoverUser: s("pushoverUser") ?? cur.pushoverUser, pushoverToken: s("pushoverToken") ?? cur.pushoverToken };
   setSetting(db, "tentNotify", next);
   return next;
 }
 
-export type FetchFn = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
+export type FetchFn = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" | "follow" | "manual" }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
 export async function sendNotification(n: NotifyConfig, fetchFn: FetchFn, title: string, message: string, priority: "high" | "normal"): Promise<void> {
   if (n.provider === "ntfy") {
     if (!n.ntfyTopic) throw new Error("ntfy topic isn't set");
     const res = await fetchFn(`${(n.ntfyServer ?? "https://ntfy.sh").replace(/\/+$/, "")}/${n.ntfyTopic}`, {
       method: "POST", headers: { "content-type": "text/plain; charset=utf-8", Title: title.replace(/[^\x20-\x7E]/g, ""), Priority: priority === "high" ? "high" : "default", Tags: priority === "high" ? "warning" : "seedling" }, body: message,
+      redirect: "error", signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`ntfy responded ${res.status}: ${(await res.text()).slice(0, 120)}`);
   } else if (n.provider === "pushover") {
@@ -130,6 +150,7 @@ export async function sendNotification(n: NotifyConfig, fetchFn: FetchFn, title:
     const res = await fetchFn("https://api.pushover.net/1/messages.json", {
       method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ token: n.pushoverToken, user: n.pushoverUser, title, message, priority: priority === "high" ? "1" : "0" }).toString(),
+      redirect: "error", signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`Pushover responded ${res.status}: ${(await res.text()).slice(0, 120)}`);
   } else throw new Error("No notification service is set up");

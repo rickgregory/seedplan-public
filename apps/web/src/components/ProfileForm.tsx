@@ -1,4 +1,4 @@
-import { firstPlanting, AMOUNT_LABEL, DRY_OFF_DAYS, ESTABLISHING_DAYS, RHYTHM_LABEL, WATER_INCHES, WATER_STAGES, WaterAmount, WaterRhythm, blankWater } from "@seedplan/core";
+import { firstPlanting, AMOUNT_LABEL, DRY_OFF_DAYS, ESTABLISHING_DAYS, RHYTHM_LABEL, WATER_INCHES, WATER_STAGES, WaterAmount, WaterRhythm, blankWater, safeHref } from "@seedplan/core";
 import type { PlantBy, ProfileFields, WaterNeed, WaterStageName, WaterStageNeed } from "@seedplan/core";
 import { usePlantBy } from "../hooks";
 import { md } from "../format";
@@ -127,7 +127,7 @@ function WaterRows({ value, onChange }: { value: WaterNeed | null | undefined; o
       <label className="f">Watering notes<textarea value={w.notes} onChange={(e) => set({ notes: e.target.value })} /></label>
       <Row label="Source">
         <span className={`chip ${w.source === "estimate" || w.source === "llm" ? "warn" : "ok"}`}>{SOURCE_LABEL[w.source]}</span>
-        {w.refs.map((r, i) => <a key={r} className="standalone" href={r} target="_blank" rel="noreferrer" title={r}>reference {i + 1}</a>)}
+        {w.refs.map((r, i) => { const href = safeHref(r); return href ? <a key={r} className="standalone" href={href} target="_blank" rel="noreferrer" title={r}>reference {i + 1}</a> : null; })}
         <button type="button" className="btn" onClick={() => onChange(null)}>Clear</button>
       </Row>
     </>
@@ -229,9 +229,9 @@ export function ProfileForm<T extends ProfileFields>({ value: v, onChange }: Pro
             {/* not num(): blank must stay blank here, because 0°F is a real answer */}
             <input type="number" step="any" aria-label="Hardy to, °F" disabled={tender} value={tender ? "" : v.hardyToF ?? ""}
               onChange={(e) => set({ hardyToF: e.target.value === "" ? null : Number(e.target.value), hardyNote: undefined, hardySource: undefined })} />
-            {!tender && v.hardyToF != null && (v.hardySource
-              ? <a className="chip ok" href={v.hardySource} target="_blank" rel="noreferrer">sourced</a>
-              : <span className="chip ok">yours</span>)}
+            {!tender && v.hardyToF != null && (safeHref(v.hardySource)
+              ? <a className="chip ok" href={safeHref(v.hardySource)} target="_blank" rel="noreferrer">sourced</a>
+              : <span className="chip ok">{v.hardySource ? "sourced" : "yours"}</span>)}
           </Row>
           <Row label="Succession days" hint="Sow again this often">{num("Succession days", v.successionDays, (n) => set({ successionDays: optional(n) }))}</Row>
           <Row label="Fall delay days" hint="Extra days to maturity for a fall crop">{num("Fall delay days", v.fallDaysAdjust, (n) => set({ fallDaysAdjust: n }))}</Row>

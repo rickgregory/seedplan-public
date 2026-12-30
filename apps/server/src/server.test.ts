@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
+import { safeHref } from "@seedplan/core";
 import { buildApp } from "./index";
 import * as D from "./db";
 import { loadLocation } from "./weather";
@@ -55,6 +56,53 @@ describe("api", () => {
     await app.inject({ method: "PUT", url: "/api/crops/kale", payload: { ...kale, notes: "my note" } });
     await app.inject({ method: "POST", url: "/api/curated/reset" });
     expect((await app.inject("/api/crops")).json().find((c: { id: string }) => c.id === "kale").notes).toBe(kale.notes);
+  });
+  it("keeps working when a stored profile has a reference that isn't a link, and lets that profile be edited", async () => {
+    const db = D.openDb(":memory:"); D.loadCurated(db); D.seedInventoryIfEmpty(db);
+    const app = buildApp(db), old = "Territorial catalog p. 12";
+    const kale = D.listCrops(db).find((c) => c.id === "kale")!;
+    D.saveCrop(db, { ...kale, refs: [old], hardySource: old, water: { ...kale.water!, refs: [old] } });
+    D.saveVariety(db, { ...D.listVarieties(db)[0], id: "kale-old", cropId: "kale", name: "Old", refs: [old], overrides: { hardySource: old } });
+    for (const url of ["/api/crops", "/api/varieties", "/api/seeds", "/api/export.json"]) expect((await app.inject(url)).statusCode, url).toBe(200);
+
+    const saved = (await app.inject("/api/crops")).json().find((c: { id: string }) => c.id === "kale");
+    expect(saved.refs).toEqual([old]);                                          // nothing is dropped quietly
+    const putKale = (body: object) => app.inject({ method: "PUT", url: "/api/crops/kale", payload: { ...saved, ...body } });
+    expect((await putKale({ notes: "edited" })).statusCode).toBe(200);
+    const bad = await putKale({ refs: [old, "javascript:alert(1)"] });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().error).toMatch(/http/);
+    expect((await putKale({ water: { ...saved.water, refs: ["another book"] } })).statusCode).toBe(400);
+    expect((await putKale({ refs: ["https://example.org/gardener's-guide"], hardySource: undefined, water: undefined })).statusCode).toBe(200);
+    expect((await putKale({ refs: [old], hardySource: undefined, water: undefined })).statusCode).toBe(400);              // once replaced, it can't come back
+
+    const variety = (await app.inject("/api/varieties")).json().find((v: { id: string }) => v.id === "kale-old");
+    const putOld = (body: object) => app.inject({ method: "PUT", url: "/api/varieties/kale-old", payload: { ...variety, ...body } });
+    expect((await putOld({ notes: "edited" })).statusCode).toBe(200);
+    expect((await putOld({ overrides: { hardySource: "javascript:alert(1)" } })).statusCode).toBe(400);
+  });
+  it("rejects non-http(s) URLs in crop/variety refs and hardySource, and restricts DB file permissions", async () => {
+    const app = fresh();
+    const kale = (await app.inject("/api/crops")).json().find((c: { id: string }) => c.id === "kale");
+    expect((await app.inject({ method: "PUT", url: "/api/crops/kale", payload: { ...kale, refs: ["javascript:alert(1)"] } })).statusCode).toBe(400);
+    expect((await app.inject({ method: "PUT", url: "/api/crops/kale", payload: { ...kale, hardySource: "data:text/html,hi" } })).statusCode).toBe(400);
+    expect((await app.inject({ method: "PUT", url: "/api/varieties/test-v", payload: { cropId: "kale", name: "Test", refs: ["javascript:void(0)"] } })).statusCode).toBe(400);
+    expect(safeHref("https://example.com/a")).toBe("https://example.com/a");
+    expect(safeHref("javascript:alert(1)")).toBeUndefined();
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sp-db-"));
+    const dbPath = path.join(dir, "seedplan.db");
+    const db = D.openDb(dbPath);
+    try {
+      const modes = () => ["", "-wal", "-shm"].map((x) => (fs.statSync(dbPath + x).mode & 0o777).toString(8));
+      expect(modes()).toEqual(["600", "600", "600"]);
+      for (const x of ["", "-wal", "-shm"]) fs.chmodSync(dbPath + x, 0o644); // as an older version left them
+      D.openDb(dbPath).close();
+      expect(modes()).toEqual(["600", "600", "600"]);
+    } finally {
+      db.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

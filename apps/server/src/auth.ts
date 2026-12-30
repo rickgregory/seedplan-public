@@ -106,6 +106,20 @@ const isHttps = (req: FastifyRequest) => req.protocol === "https";
 const fromHome = (req: FastifyRequest) => req.headers["x-forwarded-for"] !== undefined && isPrivate(req.ip);
 const hostname = (req: FastifyRequest) => { try { return new URL(`http://${req.headers.host}`).hostname; } catch { return ""; } };
 const originOf = (req: FastifyRequest) => `${req.protocol}://${req.headers.host}`;
+/** The web app or the monitor, opened from its development server on this computer. */
+export const isDevPage = (origin: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]):517[34]$/i.test(origin);
+/**
+ * With no login there is no cookie to withhold, so a page on any site could send changes to localhost. Browsers label those
+ * requests; the menu bar app, scripts and curl send neither label, nor a form's content type.
+ */
+function crossSite(req: FastifyRequest): { code: number; error: string } | null {
+  const origin = req.headers.origin;
+  if (origin !== undefined && origin !== originOf(req) && !isDevPage(origin)) return { code: 403, error: "Forbidden origin" };
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return null;
+  if (req.headers["sec-fetch-site"] === "cross-site") return { code: 403, error: "Forbidden cross-site request" };
+  const type = (req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+  return type && type !== "application/json" ? { code: 415, error: "Content-Type must be application/json" } : null;
+}
 /** Passkeys need a name (not an IP address) and a connection the browser counts as secure. */
 const passkeysPossible = (req: FastifyRequest) => {
   const h = hostname(req);
@@ -201,7 +215,7 @@ export function protect(app: FastifyInstance, db: Db, { now = () => Date.now() }
   // ---- the guard ----
   const deny = (reply: FastifyReply, code: number, error: string, reason?: string) => reply.code(code).send({ error, ...(reason && { code: reason }) });
   app.addHook("onRequest", async (req, reply) => {
-    if (isLocal(req)) return;
+    if (isLocal(req)) { const no = crossSite(req); return no ? deny(reply, no.code, no.error) : undefined; }
     reply.header("cache-control", "no-store");
     if (wasForwarded(req) && !isHttps(req) && !fromHome(req)) return deny(reply, 403, "Seedplan needs HTTPS when it's reached from outside your home network.", "https");
     const method = req.method === "HEAD" ? "GET" : req.method, r = route(method, req.routeOptions.url ?? "");

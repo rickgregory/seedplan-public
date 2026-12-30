@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { WaterNeed } from "./water";
+import { StoredLink, WaterNeed, isHttpUrl } from "./water";
 
 /** All temperatures are °F, lengths in inches. */
 export const Season = z.enum(["spring", "summer", "fall", "winter"]);
@@ -59,7 +59,7 @@ export const ProfileFields = z.object({
   hardyToF: z.number().nullable().optional(),
   /** Caveat about the hardyToF figure, and the page it came from. */
   hardyNote: z.string().optional(),
-  hardySource: z.string().optional(),
+  hardySource: StoredLink.optional(),
   /** Watering need by growth stage; null = cleared by the user. Absent = unknown. */
   water: WaterNeed.nullable().optional(),
   notes: z.string().default(""),
@@ -69,7 +69,7 @@ export type ProfileFields = z.infer<typeof ProfileFields>;
 export const Meta = z.object({
   source: Source.default("curated"),
   reviewed: z.boolean().default(false),
-  refs: z.array(z.string()).default([]),
+  refs: z.array(StoredLink).default([]),
 });
 
 export const CropProfile = ProfileFields.extend(Meta.shape).extend({
@@ -98,7 +98,7 @@ const ProfileOverrides = ProfileFields.partial().extend({
     establishing: StageOverrides,
     growing: StageOverrides,
     finishing: WaterNeed.shape.finishing.partial().optional(),
-    refs: z.array(z.string()).optional(),
+    refs: z.array(StoredLink).optional(),
     notes: z.string().optional(),
   }).nullable().optional(),
   notes: z.string().optional(),
@@ -114,6 +114,14 @@ export const VarietyProfile = Meta.extend({
   notes: z.string().default(""),
 });
 export type VarietyProfile = z.infer<typeof VarietyProfile>;
+
+type Linked = { refs: string[]; hardySource?: string; water?: { refs?: string[] } | null; overrides?: { hardySource?: string; water?: { refs?: string[] } | null } };
+const linksIn = (p: Linked) => [...p.refs, ...(p.water?.refs ?? []), ...(p.overrides?.water?.refs ?? []), p.hardySource, p.overrides?.hardySource].filter((x): x is string => !!x);
+/** References being added to a profile that aren't http(s) links. Ones it already had are let through, so an older profile can still be edited. */
+export function badLinks(next: Linked, saved?: Linked): string[] {
+  const had = new Set(saved ? linksIn(saved) : []);
+  return linksIn(next).filter((l) => !had.has(l) && (l.length > 2048 || !isHttpUrl(l)));
+}
 
 /** Fully resolved profile for a seed (crop + variety overrides). */
 export type ResolvedProfile = ProfileFields & {

@@ -37,6 +37,14 @@ describe("local development", () => {
     expect(await status({ host: "localhost", "x-real-ip": "203.0.113.9" })).toBe(403);
     expect(await status({ host: "evil.example" })).toBe(403);
   });
+  it("takes changes only from Seedplan's own pages and from programs", async () => {
+    vi.stubEnv("SEEDPLAN_LOCAL", "1"); vi.stubEnv("SEEDPLAN_ALLOWED_HOSTS", "");
+    restart();
+    const post = async (h: Record<string, string>) => (await send("POST", "/api/curated/reset", { host: "127.0.0.1:8787", ...h })).statusCode;
+    for (const [k, v] of [["origin", "https://evil.example"], ["origin", "null"], ["sec-fetch-site", "cross-site"]]) expect(await post({ [k]: v }), v).toBe(403);
+    expect(await post({ origin: "http://localhost:5173", "sec-fetch-site": "same-origin" })).toBe(200); // as the web app's dev server passes it on
+    expect(await post({})).toBe(200);
+  });
   it("is off as soon as another host is allowed", async () => {
     vi.stubEnv("SEEDPLAN_LOCAL", "1"); restart();
     expect(await status({ host: "localhost" })).toBe(401);

@@ -1,5 +1,18 @@
 import { z } from "zod";
 
+/** Only http:// and https:// URLs are safe to store and render in href attributes (blocks javascript:, data:, etc.). */
+export const isHttpUrl = (s: string): boolean => /^https?:\/\/[^\s<>"`\\]+$/i.test(s.trim());
+export const safeHref = (s: string | undefined): string | undefined => {
+  if (!s) return undefined;
+  const trimmed = s.trim();
+  return isHttpUrl(trimmed) ? trimmed : undefined;
+};
+/**
+ * A reference as stored. Any text is readable, because profiles saved before links were checked may hold a book title;
+ * new values are checked when a profile is saved (`badLinks`), and only real links are made clickable (`safeHref`).
+ */
+export const StoredLink = z.string().trim();
+
 /** How a plant wants to be watered: how much a week, and whether often and lightly or rarely and deeply, by growth stage. */
 export const WaterAmount = z.enum(["low", "moderate", "high"]);
 export const WaterRhythm = z.enum(["frequent", "deep"]);
@@ -26,7 +39,7 @@ export const WaterNeed = z.object({
   dryOffDays: z.number().int().positive().max(180).optional(),
   /** Where these came from: sourced figures, a judgement call, AI lookup, or the user. */
   source: z.enum(["researched", "estimate", "llm", "user"]),
-  refs: z.array(z.string()).default([]),
+  refs: z.array(StoredLink).default([]),
   notes: z.string().default(""),
 });
 export type WaterNeed = z.infer<typeof WaterNeed>;

@@ -4,11 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import {
-  CropProfile, VarietyProfile, SeedInput, parseSeedCsv, seedsToCsv, matchSeed, resolveProfile, viabilityWarning, planProfile, plantByDates, ProfileFields, type PlantBy, nextActions, startNews, bedTime, slotBounds, type NewsEntry,
+  CropProfile, VarietyProfile, badLinks, SeedInput, parseSeedCsv, seedsToCsv, matchSeed, resolveProfile, viabilityWarning, planProfile, plantByDates, ProfileFields, type PlantBy, nextActions, startNews, bedTime, slotBounds, type NewsEntry,
 } from "@seedplan/core";
 import "./env";
 import * as D from "./db";
-import { isSetUp, protect } from "./auth";
+import { isDevPage, isSetUp, protect } from "./auth";
 import { compressResponses } from "./compress";
 import { bedsView, deleteBed, saveBed } from "./beds";
 import { StaleGarden, UnknownGarden, allGardens, createGarden, deleteGarden, duplicateGarden, getGarden, listGardens, saveGarden } from "./gardens";
@@ -27,9 +27,9 @@ import { createGatewayMonitor, type GatewayMonitor } from "./gateway-monitor";
 import { createHomeKit, saveHomeKitConfig, type HomeKitService } from "./homekit";
 import { InputError, errorText, readInput } from "./input";
 import { applyPacket, knownNames, readPacket } from "./packets";
-import { createTentService, saveNotify, saveTentConfig, type TentService } from "./tent";
+import { createTentService, getNotify, saveNotify, saveTentConfig, type TentService } from "./tent";
 import { createStationService, latestFields, observedDays, measuredSoil, stationLight, stationHourlyAir, saveStationConfig, unpairStation, pairStation, type StationService, localDate } from "./station";
-import { deleteSetting, getPlantOutRule, getSavedLocation, moveTo, saveLocation, savePlantOutRule, effectiveFrost, publicLlm, resetLlm, resolveLlm, saveFrost, saveLlm } from "./settings";
+import { deleteSetting, getPlantOutRule, getSavedLocation, moveTo, saveLocation, savePlantOutRule, effectiveFrost, llmView, resetLlm, resolveLlm, saveFrost, saveLlm } from "./settings";
 import { createWeatherService, loadLocation, type WeatherService } from "./weather";
 
 declare module "fastify" { interface FastifyInstance { auth: ReturnType<typeof protect>; station: StationService; tent: TentService; irrigation: IrrigationService; gateway: GatewayMonitor; homekit: HomeKitService; frost: FrostWatch; saveSoilForecast: () => Promise<number> } }
@@ -38,10 +38,10 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   // Only a proxy on this computer can say who the real visitor is and whether they came by HTTPS.
   const app = Fastify({ logger: false, trustProxy: "loopback" });
   // The API can change settings (including where API keys are sent), so only the local web app may call it from a browser:
-  // CORS allowlist + Host check (blocks DNS-rebinding). Extra hosts/origins can be added via SEEDPLAN_ALLOWED_HOSTS ("host[:port],…").
-  const extra = (process.env.SEEDPLAN_ALLOWED_HOSTS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const hostOk = (h: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(h) || extra.includes(h);
-  const originOk = (o: string) => { try { const u = new URL(o); return /^(localhost|127\.0\.0\.1)$/.test(u.hostname) ? u.port === "5173" : extra.includes(u.host); } catch { return false; } };
+  // CORS allowlist + Host check (blocks DNS-rebinding). protect() refuses changes sent by other sites. Extra hosts/origins can be added via SEEDPLAN_ALLOWED_HOSTS ("host[:port],…").
+  const extra = (process.env.SEEDPLAN_ALLOWED_HOSTS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const hostOk = (h: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(h) || extra.includes(h.toLowerCase());
+  const originOk = (o: string) => { try { const u = new URL(o); return isDevPage(o) || (/^https?:$/.test(u.protocol) && extra.includes(u.host)); } catch { return false; } };
   app.addHook("onRequest", async (req, reply) => { if (!hostOk(req.headers.host ?? "")) return reply.code(403).send({ error: "Forbidden host" }); });
   app.decorate("auth", protect(app, db));
   app.register(cors, { origin: (o, cb) => cb(null, !o || originOk(o)), methods: ["GET", "POST", "PUT", "DELETE"] });
@@ -49,6 +49,8 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   compressResponses(app);
   app.setErrorHandler((e, _req, reply) => (e instanceof InputError ? reply.code(400).send({ error: e.message }) : reply.send(e)));
 
+  const bad = (reply: { code(n: number): unknown }, e: unknown) => { reply.code(400); return { error: String(e instanceof Error ? e.message : e) }; };
+  const webLinks = (p: Parameters<typeof badLinks>[0], saved: Parameters<typeof badLinks>[1]) => { if (badLinks(p, saved).length) throw new InputError("References must be web links starting with http:// or https://"); };
   const view = () => {
     const crops = D.listCrops(db), varieties = D.listVarieties(db);
     return { crops, varieties };
@@ -114,10 +116,12 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   app.get("/api/varieties", async () => view().varieties);
   app.put<{ Params: { id: string } }>("/api/crops/:id", async (req) => {
     const c = readInput(CropProfile, { ...(req.body as object), id: req.params.id, source: "user" });
+    webLinks(c, D.listCrops(db).find((x) => x.id === c.id));
     D.saveCrop(db, c); return c;
   });
   app.put<{ Params: { id: string } }>("/api/varieties/:id", async (req) => {
     const v = readInput(VarietyProfile, { ...(req.body as object), id: req.params.id, source: "user" });
+    webLinks(v, D.listVarieties(db).find((x) => x.id === v.id));
     D.saveVariety(db, v); return v;
   });
   app.post<{ Params: { id: string } }>("/api/crops/:id/review", async (req, reply) => {
@@ -175,7 +179,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
         filled.push({ id: c.id, value });
       } catch (e) {
         failed.push({ id: c.id, error: String(e instanceof Error ? e.message : e) });
-        if (/No API key|ANTHROPIC|API key/i.test(String(e))) break; // no point trying the rest
+        if (/API key|ANTHROPIC|didn't answer within/i.test(String(e))) break; // no point trying the rest
       }
     }
     if (!filled.length && failed.length) reply.code(502);
@@ -278,7 +282,6 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
     catch (e) { reply.code(502); return { error: String(e instanceof Error ? e.message : e) }; }
   });
   // ---- Settings (saved in SQLite; take precedence over config.json) ----
-  const bad = (reply: { code(n: number): unknown }, e: unknown) => { reply.code(400); return { error: String(e instanceof Error ? e.message : e) }; };
   const settingsView = async () => {
     const f = effectiveFrost(db, loc);
     const raw = await wx.rawFrost().catch(() => null);
@@ -289,7 +292,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
         history: raw && { light: { lastSpring: raw.light.lastSpring.p50, firstFall: raw.light.firstFall.p50 }, hard: { lastSpring: raw.hard.lastSpring.p50, firstFall: raw.hard.firstFall.p50 } },
       },
       plantOut: getPlantOutRule(db),
-      llm: publicLlm(resolveLlm(db)),
+      llm: llmView(db),
       station: station.settingsView(),
       tent: tent.settingsView(latestFields(db)),
       homekit: homekit.settingsView(),
@@ -342,8 +345,12 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
     try {
       const { notify, ...cfg } = (req.body ?? {}) as Record<string, unknown>;
       saveTentConfig(db, cfg);
-      if (notify && typeof notify === "object") saveNotify(db, notify as Record<string, unknown>);
-      return await settingsView();
+      let ntfyTopicDropped = false;
+      if (notify && typeof notify === "object") {
+        const had = !!getNotify(db).ntfyTopic, saved = saveNotify(db, notify as Record<string, unknown>);
+        ntfyTopicDropped = had && !saved.ntfyTopic && (notify as { clear?: unknown }).clear !== true;
+      }
+      return { ...(await settingsView()), ntfyTopicDropped };
     } catch (e) { return bad(reply, e); }
   });
   app.post("/api/settings/tent/test", async (_req, reply) => { try { await tent.sendTest(); return { ok: true }; } catch (e) { reply.code(200); return { ok: false, error: String(e instanceof Error ? e.message : e) }; } });
