@@ -704,6 +704,7 @@ h3 + .bare { margin-top: 0; padding-top: 0; border-top: 0; }
 .wx .cols + .panel-wx, .wx .cols + .cols { margin-top: 8px; }
 .chartkey .solid { background: var(--trans); }
 .chartkey .dashed { background: repeating-linear-gradient(90deg, var(--mute) 0 4px, transparent 4px 6px); }
+.chartkey .range { height: 10px; background: color-mix(in srgb, var(--mute) 18%, transparent); }
 .chartkey .target { height: 10px; background: color-mix(in srgb, var(--direct) 16%, transparent); border-block: 1px solid var(--direct); }
 .chartkey .out { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
 @media (max-width: 900px) {

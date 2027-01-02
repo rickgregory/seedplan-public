@@ -13,6 +13,7 @@ export * from "./dates";
 export * from "./openmeteo";
 export * from "./climate";
 export * from "./weekly";
+export * from "./chill";
 export * from "./refine";
 export * from "./planner";
 export * from "./plantby";

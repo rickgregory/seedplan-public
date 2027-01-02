@@ -1,5 +1,6 @@
 import type { CurrentConditions, DailyWeather, Place } from "./openmeteo";
 import type { FrostStats, MonthlySummary } from "./climate";
+import type { ChillSummary } from "./chill";
 import type { RefinedDay, Bias } from "./refine";
 import type { BedTime, NextAction, PlanWindow, PlantOutRule, SlotBounds } from "./planner";
 import type { PlantBy } from "./plantby";
@@ -54,6 +55,8 @@ export type ClimateView = {
 };
 
 export type WeeklyView = { today: string; year: number; historyYears: number; weeks: WeekRow[] };
+
+export type ChillView = ChillSummary & { today: string };
 
 export type PlanSeed = {
   seedId: number; plant: string; variety: string; cropId: string | null;
@@ -316,6 +319,7 @@ export class ApiClient {
   weather = () => this.req<WeatherView>("GET", "/api/weather");
   climate = () => this.req<ClimateView>("GET", "/api/climate");
   weekly = () => this.req<WeeklyView>("GET", "/api/weekly");
+  chill = () => this.req<ChillView>("GET", "/api/chill");
   plan = () => this.req<PlanView>("GET", "/api/plan");
   /** Plant-by dates for a profile as currently edited (it needn't be saved). */
   plantBy = (p: ProfileFields) => this.req<PlantBy[]>("POST", "/api/plantby", p);
