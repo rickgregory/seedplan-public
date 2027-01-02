@@ -459,6 +459,7 @@ export function buildApp(db = D.openDb(), weather?: WeatherService, complete?: C
   app.get("/api/weather", guard(() => wx.weatherView()));
   app.get("/api/climate", guard(() => wx.climateView()));
   app.get("/api/weekly", guard(() => wx.weeklyView()));
+  app.get("/api/chill", guard(() => wx.chillView()));
   app.get<{ Querystring: { days?: string } }>("/api/refined", async (req, reply) => {
     try { return await wx.refinedView(Number(req.query.days ?? 365)); } catch (e) { reply.code(502); return { error: String(e instanceof Error ? e.message : e) }; }
   });

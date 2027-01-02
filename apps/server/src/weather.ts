@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   addDays, applyFrostOverride, archiveUrl, parseEvap, recentEvapUrl, recentEvapWeek, summerEvapUrl, typicalEvapWeek, type Evaporation, isMonthDay, type FrostOverride, type MeasuredSoil, buildSeries, type PlanContext, computeFrost, computeNormals, forecastUrl, gddCurve, radiationUrl, parseLight, weeklyAverages, monthlySummary, parseArchive, parseForecast, refine,
   type DailyLight, type DailyWeather, type ForecastBundle, type Normal, type PlantOutRule, nightsFromHourly,
+  chillSeason, chillSummary, hourlyAirUrl, parseHourlyAir, type ChillSummary, type HourTemp,
   maggotSpring, typicalDegreeDays, parsePlaces, placesUrl,
 } from "@seedplan/core";
 import { DATA_DIR, type Db } from "./db";
@@ -165,6 +166,22 @@ export function createWeatherService(db: Db, loc: Location, fetchFn: FetchFn = (
     return { today, year, historyYears: c.years, weeks: weeklyAverages({ year, lat: loc.lat, normals: c.normals, pastLight, thisYear, thisLight, stationLight: getLight() }) };
   }
 
+  /** Chill hours this season against the past ones. Recent days the archive lacks come from the forecast models. */
+  async function chillView(): Promise<ChillSummary & { today: string }> {
+    const { lat, lon, timezone } = loc;
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(now());
+    const season = chillSeason(today), year = +season.start.slice(0, 4);
+    const past: HourTemp[][] = [];
+    for (let y = year - HISTORY_YEARS; y < year; y++)
+      past.push(parseHourlyAir(await cached(hourlyAirUrl(lat, lon, timezone, `${y}-10-01`, `${y + 1}-03-31`), 365 * DAY)));
+    const settled = addDays(today, -2), to = settled < season.end ? settled : season.end;
+    // Nothing of a season is in the archive for its first two days.
+    const archive = to < season.start ? [] : parseHourlyAir(await cached(hourlyAirUrl(lat, lon, timezone, season.start, to), 6 * HOUR));
+    const recent = await forecast().then((f) => f.hourlyTemp ?? []).catch(() => []);
+    const model = new Map<string, HourTemp>([...recent, ...archive].map((h) => [h.hour, { hour: h.hour, temp: h.temp }]));
+    return { today, ...chillSummary({ today, past, model: [...model.values()], station: getHourlyAir(season.start) }) };
+  }
+
   /** Everything the planner needs: climate + forecast, mapped into one consistent frame. */
   async function outlook(horizon = 365) {
     const fc = await forecast();
@@ -179,7 +196,7 @@ export function createWeatherService(db: Db, loc: Location, fetchFn: FetchFn = (
     location: loc,
     /** Places matching a name or postal code, for the Location setting. */
     async places(q: string) { return parsePlaces(await cached(placesUrl(q), 30 * DAY), q); },
-    forecast, climate, outlook, evaporation, weeklyView, maggotSpring: maggotFlight,
+    forecast, climate, outlook, evaporation, weeklyView, chillView, maggotSpring: maggotFlight,
     /** Frost statistics from weather history alone (no override), for Settings. */
     async rawFrost() {
       const c = await rawClimate(+new Date(now()).toISOString().slice(0, 4));

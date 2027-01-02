@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, blankFields, mergeDraft, resolveProfile, sameValue, suggestDate, suggestEnd, suggestStart } from "@seedplan/core";
 import type { Box, Companion, PlanWindow, PlantMethod, Planting, PlantingInput, PlantingStatus } from "@seedplan/core";
-import type { FrostTonight, IrrigationSuggestions, BedsView, GardenDoc, LibraryItem, ShapeClass, GardenSummary, PlantBy, ProfileFields, VpdRange, VpdHistory, IrrigationStatus, TentStatus, YardView, StationView, SettingsView, ClimateView, PlanView, CropProfile, SeedView, VarietyProfile, WeatherView, WeeklyView } from "@seedplan/core";
+import type { FrostTonight, IrrigationSuggestions, BedsView, GardenDoc, LibraryItem, ShapeClass, GardenSummary, PlantBy, ProfileFields, VpdRange, VpdHistory, IrrigationStatus, TentStatus, YardView, StationView, SettingsView, ClimateView, ChillView, PlanView, CropProfile, SeedView, VarietyProfile, WeatherView, WeeklyView } from "@seedplan/core";
 import { api } from "./api";
 
 /** The last answer for the slower, larger views, so going back to a tab shows it at once while it is fetched again. */
@@ -69,6 +69,7 @@ export const useVarieties = () => useLoad<VarietyProfile[]>(() => api.varieties(
 export const useWeather = () => useLoad<WeatherView | null>(() => api.weather(), null, "weather");
 export const useClimate = () => useLoad<ClimateView | null>(() => api.climate(), null, "climate");
 export const useWeekly = () => useLoad<WeeklyView | null>(() => api.weekly(), null, "weekly");
+export const useChill = () => useLoad<ChillView | null>(() => api.chill(), null, "chill");
 export const usePlan = () => useLoad<PlanView | null>(() => api.plan(), null, "plan");
 /** Plant-by dates for the profile being edited; waits for typing to pause. */
 export function usePlantBy(p: ProfileFields) {

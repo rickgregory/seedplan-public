@@ -1,6 +1,7 @@
 import { weatherLabel } from "@seedplan/core";
 import type { ClimateView, DailyWeather, RefinedDay, WeatherView } from "@seedplan/core";
-import { useClimate, useStation, useWeather, useWeekly } from "../hooks";
+import { useChill, useClimate, useStation, useWeather, useWeekly } from "../hooks";
+import { Chill } from "./Chill";
 import { Weekly } from "./Weekly";
 import { Src, Yard } from "./Yard";
 import { YGrid, steppedAxis, useWidth } from "./chartAxis";
@@ -15,7 +16,7 @@ const MODEL_NAMES: Record<string, string> = { ecmwf_ifs025: "ECMWF", icon_seamle
 const sign = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 
 export function WeatherPage() {
-  const w = useWeather(), c = useClimate(), k = useWeekly();
+  const w = useWeather(), c = useClimate(), k = useWeekly(), h = useChill();
   const d = w.data;
   return (
     <div className="wx">
@@ -36,6 +37,9 @@ export function WeatherPage() {
       )}
 
       {c.data && <Climate c={c.data} month={d ? +d.today.slice(5, 7) : null} />}
+
+      {h.error && <LoadError what="chill hours" error={h.error} loadedAt={h.loadedAt} retry={h.reload} />}
+      {h.data && <Chill c={h.data} />}
 
       {k.error && <LoadError what="the weekly averages" error={k.error} loadedAt={k.loadedAt} retry={k.reload} />}
       {k.data && <Weekly k={k.data} />}

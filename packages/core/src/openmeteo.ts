@@ -62,6 +62,18 @@ export const archiveUrl = (lat: number, lon: number, tz: string, start: string, 
   `${BASE_ARCHIVE}?latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(tz)}&${UNITS}&start_date=${start}&end_date=${end}` +
   `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=soil_temperature_0_to_7cm`;
 
+/** Hourly air temperature, for chill hours. Kept apart from the daily history so that a failure only loses the chill figures. */
+export const hourlyAirUrl = (lat: number, lon: number, tz: string, start: string, end: string) =>
+  `${BASE_ARCHIVE}?latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(tz)}&${UNITS}&start_date=${start}&end_date=${end}&hourly=temperature_2m`;
+export function parseHourlyAir(json: unknown): { hour: string; temp: number }[] {
+  const h = (json as { hourly?: { time?: string[]; temperature_2m?: (number | null)[] } })?.hourly;
+  if (!h?.time || !h.temperature_2m) throw new Error("Unexpected Open-Meteo hourly temperature response");
+  return h.time.flatMap((t, i) => {
+    const temp = h.temperature_2m![i];
+    return temp === null || temp === undefined ? [] : [{ hour: t.slice(0, 13), temp }];
+  });
+}
+
 /** Daily solar radiation, kept apart from the temperature history so that a failure only loses the light figures. */
 export const radiationUrl = (lat: number, lon: number, tz: string, start: string, end: string) =>
   `${BASE_ARCHIVE}?latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(tz)}&start_date=${start}&end_date=${end}&daily=shortwave_radiation_sum`;
